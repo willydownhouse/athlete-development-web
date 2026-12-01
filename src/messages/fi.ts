@@ -62,7 +62,6 @@ export const fi = {
       count <= 0 ? "Avaa valikko" : `Avaa valikko, ${count} odottavaa`,
     accountMenuPending: (count: number) =>
       count === 1 ? "Tilivalikko, 1 odottava kutsu" : `Tilivalikko, ${count} odottavaa kutsua`,
-    backToToday: "← Takaisin Tänään-näkymään",
     backToEvent: "← Takaisin tapahtumaan",
   },
   dashboard: {

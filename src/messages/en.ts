@@ -59,7 +59,6 @@ export const en = {
     pendingMenu: (count: number) => (count <= 0 ? "Open menu" : `Open menu, ${count} pending`),
     accountMenuPending: (count: number) =>
       count === 1 ? "Account menu, 1 pending invite" : `Account menu, ${count} pending invites`,
-    backToToday: "← Back to Today",
     backToEvent: "← Back to event",
   },
   dashboard: {

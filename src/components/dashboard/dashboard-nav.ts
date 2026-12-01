@@ -24,10 +24,6 @@ export function pendingInvitesMenuButtonLabel(
   return getMessages(locale).nav.pendingMenu(count);
 }
 
-export function backToTodayLabel(locale: AppLocale = DEFAULT_APP_LOCALE): string {
-  return getMessages(locale).nav.backToToday;
-}
-
 export function backToEventLabel(locale: AppLocale = DEFAULT_APP_LOCALE): string {
   return getMessages(locale).nav.backToEvent;
 }
