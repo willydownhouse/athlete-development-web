@@ -143,7 +143,7 @@ export function activeSidebarAthleteId(
   return query.kind === "interview" ? query.athleteId : null;
 }
 
-export function isAthleteDashboardPath(pathname: string): boolean {
+function isAthleteDashboardPath(pathname: string): boolean {
   return /^\/athlete\/[^/]+\/dashboard\/?$/.test(pathname);
 }
 

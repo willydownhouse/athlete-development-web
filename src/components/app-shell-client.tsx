@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
+import { AccountMenu } from "@/components/account-menu";
 import { AcentAppWordmark } from "@/components/acent-app-wordmark";
 import { AppShellNav } from "@/components/app-shell-nav";
 import {
@@ -13,8 +14,6 @@ import {
   onboardingHeaderCaption,
   pendingInvitesMenuButtonLabel,
 } from "@/components/dashboard/dashboard-nav";
-import { LanguageToggle } from "@/components/language-toggle";
-import { SignOutButton } from "@/components/sign-out-button";
 import { AppShellAthletesProvider } from "@/lib/app-shell-context";
 import type { AppLocale } from "@/lib/locale";
 import { LocaleProvider } from "@/lib/locale-context";
@@ -52,7 +51,9 @@ function MobileHeaderTitle({
 }
 
 type AppShellClientProps = {
+  userName: string;
   userEmail: string;
+  userImage?: string | null;
   isAdmin?: boolean;
   athletes?: Athlete[];
   athleteAvatarUrls?: Record<string, string>;
@@ -69,16 +70,10 @@ function MenuIcon() {
   );
 }
 
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
-      <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  );
-}
-
 export function AppShellClient({
+  userName,
   userEmail,
+  userImage = null,
   isAdmin = false,
   athletes = [],
   athleteAvatarUrls = {},
@@ -137,37 +132,28 @@ export function AppShellClient({
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <div className="border-b border-white/5 px-4 py-5 sm:px-5 sm:py-6">
-            <div className="flex items-center justify-between gap-3">
-              <AcentAppWordmark as="p" className="text-lg" />
-              <button
-                type="button"
-                className="shrink-0 rounded-lg p-2 text-zinc-400 transition hover:bg-white/5 hover:text-white lg:hidden"
-                aria-label={messages.common.closeMenu}
-                onClick={closeMobile}
-              >
-                <CloseIcon />
-              </button>
-            </div>
+          <div className="px-4 pt-5 pb-3 sm:px-5 sm:pt-6 sm:pb-3">
+            <AcentAppWordmark as="p" className="text-lg" />
           </div>
 
-          <div className="flex-1 overflow-y-auto px-3 py-4">
+          <div className="flex-1 overflow-y-auto px-3 pt-2 pb-4">
             <AppShellNav
-              isAdmin={isAdmin}
               athletes={athletes}
               selectedAthlete={selectedAthlete}
               athleteAvatarUrls={athleteAvatarUrls}
-              pendingInviteCount={pendingInviteCount}
               onNavigate={closeMobile}
             />
           </div>
 
-          <div className="space-y-3 border-t border-white/5 px-4 py-4 sm:px-5">
-            <LanguageToggle locale={locale} />
-            <p className="truncate text-xs text-zinc-500">{userEmail}</p>
-            <SignOutButton
-              className="inline-flex w-full justify-center rounded-xl border border-white/10 bg-[#1c222c] px-5 py-2.5 text-sm font-medium text-zinc-100 transition hover:bg-[#252b36]"
-              label={messages.common.signOut}
+          <div className="px-3 py-3">
+            <AccountMenu
+              name={userName}
+              email={userEmail}
+              imageUrl={userImage}
+              isAdmin={isAdmin}
+              pendingInviteCount={pendingInviteCount}
+              locale={locale}
+              onNavigate={closeMobile}
             />
           </div>
         </aside>

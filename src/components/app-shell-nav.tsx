@@ -13,15 +13,8 @@ import {
   CHAT_HREF,
   dashboardHref,
   defaultDashboardHref,
-  isAthleteDashboardPath,
   isChatPath,
   isGeneralChat,
-  isInvitesPath,
-  isOnboardingPath,
-  isUsagePath,
-  INVITES_HREF,
-  pendingInvitesNavLabel,
-  USAGE_HREF,
 } from "@/components/dashboard/dashboard-nav";
 import { useAppLocale } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
@@ -30,11 +23,9 @@ import { roundedTileClassName } from "@/lib/rounded-tile";
 import type { Athlete } from "@/lib/types";
 
 type AppShellNavProps = {
-  isAdmin?: boolean;
   athletes?: Athlete[];
   selectedAthlete?: Athlete | null;
   athleteAvatarUrls?: Record<string, string>;
-  pendingInviteCount?: number;
   onNavigate?: () => void;
 };
 
@@ -99,30 +90,18 @@ function NavLink({
   active,
   icon,
   children,
-  badgeCount = 0,
-  ariaLabel,
   onNavigate,
 }: {
   href: string;
   active: boolean;
   icon: ReactNode;
   children: ReactNode;
-  badgeCount?: number;
-  ariaLabel?: string;
   onNavigate?: () => void;
 }) {
   return (
-    <Link href={href} onClick={onNavigate} className={navLinkClass(active)} aria-label={ariaLabel}>
+    <Link href={href} onClick={onNavigate} className={navLinkClass(active)}>
       {icon}
       <span className="min-w-0 truncate">{children}</span>
-      {badgeCount > 0 ? (
-        <span
-          className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#b7d7ec] px-1.5 text-[11px] font-semibold text-[#1a2430]"
-          aria-hidden="true"
-        >
-          {badgeCount}
-        </span>
-      ) : null}
     </Link>
   );
 }
@@ -167,55 +146,6 @@ function ChatIcon() {
   );
 }
 
-function InvitesIcon() {
-  return (
-    <NavIcon>
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M4.5 8 12 13.25 19.5 8M5.5 6.5h13a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"
-      />
-    </NavIcon>
-  );
-}
-
-function UsageIcon() {
-  return (
-    <NavIcon>
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M4.5 19.5v-6.75M12 19.5V4.5M19.5 19.5v-4.5"
-      />
-    </NavIcon>
-  );
-}
-
-function AddAthleteIcon() {
-  return (
-    <NavIcon>
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M15.5 19.5v-1.25A3.25 3.25 0 0 0 12.25 15h-5.5A3.25 3.25 0 0 0 3.5 18.25v1.25M9.5 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM17 8.5v5M14.5 11H19.5"
-      />
-    </NavIcon>
-  );
-}
-
-function AdminIcon() {
-  return (
-    <NavIcon>
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12 3.5 19.5 7v4.5c0 4.5-3.1 7.8-7.5 9-4.4-1.2-7.5-4.5-7.5-9V7L12 3.5Z"
-      />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 12.2 11.2 14l3.3-3.5" />
-    </NavIcon>
-  );
-}
-
 function AthleteNavListWithSearch(
   props: Omit<Parameters<typeof AthleteNavList>[0], "onboardingAthleteId">,
 ) {
@@ -241,11 +171,9 @@ function ChatNavLink({ label, onNavigate }: { label: string; onNavigate?: () => 
 }
 
 export function AppShellNav({
-  isAdmin = false,
   athletes = [],
   selectedAthlete = null,
   athleteAvatarUrls = {},
-  pendingInviteCount = 0,
   onNavigate,
 }: AppShellNavProps) {
   const pathname = usePathname();
@@ -257,12 +185,7 @@ export function AppShellNav({
   return (
     <nav className="space-y-1">
       <div>
-        <NavLink
-          href={dashboardLink}
-          active={isAthleteDashboardPath(pathname)}
-          icon={<TodayIcon />}
-          onNavigate={onNavigate}
-        >
+        <NavLink href={dashboardLink} active={false} icon={<TodayIcon />} onNavigate={onNavigate}>
           {messages.nav.today}
         </NavLink>
 
@@ -301,43 +224,6 @@ export function AppShellNav({
       >
         <ChatNavLink onNavigate={onNavigate} label={messages.nav.chat} />
       </Suspense>
-
-      <NavLink
-        href={INVITES_HREF}
-        active={isInvitesPath(pathname)}
-        icon={<InvitesIcon />}
-        badgeCount={pendingInviteCount}
-        ariaLabel={
-          pendingInviteCount > 0 ? pendingInvitesNavLabel(pendingInviteCount, locale) : undefined
-        }
-        onNavigate={onNavigate}
-      >
-        {messages.nav.invites}
-      </NavLink>
-
-      <NavLink
-        href={USAGE_HREF}
-        active={isUsagePath(pathname)}
-        icon={<UsageIcon />}
-        onNavigate={onNavigate}
-      >
-        {messages.nav.usage}
-      </NavLink>
-
-      <NavLink
-        href="/onboarding"
-        active={isOnboardingPath(pathname)}
-        icon={<AddAthleteIcon />}
-        onNavigate={onNavigate}
-      >
-        {messages.nav.addAthlete}
-      </NavLink>
-
-      {isAdmin ? (
-        <NavLink href="/admin" active={pathname.startsWith("/admin")} icon={<AdminIcon />}>
-          {messages.common.admin}
-        </NavLink>
-      ) : null}
     </nav>
   );
 }

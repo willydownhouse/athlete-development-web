@@ -58,6 +58,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (typeof token.name === "string") {
           session.user.name = token.name;
         }
+
+        const imageUrl = token[IMAGE_URL_CLAIM];
+
+        if (typeof imageUrl === "string" && imageUrl.length > 0) {
+          session.user.image = imageUrl;
+        }
       }
 
       return session;
