@@ -11,6 +11,8 @@ import type {
   AthleteListResponse,
   AthleteOnboardingSummary,
   AthleteWeeklySummary,
+  WeeklyJobAndSummary,
+  WeeklyReportJob,
   AthleteProfileField,
   AthleteProfileFieldUpdate,
   ChatMessageListResponse,
@@ -297,6 +299,62 @@ export async function fetchAthleteWeeklySummary(
   );
 
   return result.summary;
+}
+
+export async function fetchWeeklyJobs(
+  token: string,
+  athleteId: string,
+  from: string,
+  to: string,
+): Promise<WeeklyReportJob[]> {
+  const params = new URLSearchParams({ from, to });
+  const result = await apiFetch<{ jobs: WeeklyReportJob[] }>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summaries/weekly?${params.toString()}`,
+  );
+
+  return result.jobs;
+}
+
+export async function fetchWeeklyJobAndSummary(
+  token: string,
+  athleteId: string,
+  weekStart: string,
+): Promise<WeeklyJobAndSummary> {
+  return apiFetch<WeeklyJobAndSummary>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summaries/weekly/${encodeURIComponent(weekStart)}`,
+  );
+}
+
+export async function createWeeklyReport(
+  token: string,
+  athleteId: string,
+  body: { weekStart: string; timeZone: string; locale: AppLocale },
+): Promise<WeeklyJobAndSummary> {
+  return apiFetch<WeeklyJobAndSummary>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summaries/weekly`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export async function regenerateWeeklyReport(
+  token: string,
+  athleteId: string,
+  body: { weekStart: string; timeZone: string; locale: AppLocale },
+): Promise<WeeklyJobAndSummary> {
+  return apiFetch<WeeklyJobAndSummary>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summaries/weekly/regenerate`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 export async function fetchAthleteProfileFields(

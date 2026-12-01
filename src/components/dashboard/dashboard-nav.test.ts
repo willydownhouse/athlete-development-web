@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   athleteEventIdFromPath,
+  athleteReportsHref,
+  athleteWeeklyReportHref,
   onboardingInterviewHref,
   activeSidebarAthleteId,
   athleteSectionNavHrefs,
@@ -201,6 +203,27 @@ describe("profile nav", () => {
   it("uses Profile as the mobile title", () => {
     expect(appShellMobileTitle("/athlete/ath-1/profile")).toBe("Profile");
     expect(appShellMobileTitle("/athlete/ath-1/profile", "fi")).toBe("Profiili");
+  });
+});
+
+describe("reports nav", () => {
+  it("builds report page hrefs", () => {
+    expect(athleteReportsHref("ath-1")).toBe("/athlete/ath-1/reports");
+    expect(athleteReportsHref("ath-1", { from: "2026-06-08", to: "2026-12-07" })).toBe(
+      "/athlete/ath-1/reports?from=2026-06-08&to=2026-12-07",
+    );
+    expect(athleteWeeklyReportHref("ath-1", "2026-10-19")).toBe(
+      "/athlete/ath-1/reports/weekly/2026-10-19",
+    );
+  });
+
+  it("uses Reports as the mobile title", () => {
+    expect(appShellMobileTitle("/athlete/ath-1/reports")).toBe("Reports");
+    expect(appShellMobileTitle("/athlete/ath-1/reports", "fi")).toBe("Raportit");
+    expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-10-19")).toBe("Weekly report");
+    expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-10-19", "fi")).toBe(
+      "Viikkoraportti",
+    );
   });
 });
 

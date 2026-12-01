@@ -95,6 +95,29 @@ export type AthleteWeeklySummary = {
   updatedAt: string;
 };
 
+export type WeeklyReportJobStatus = "pending" | "running" | "done" | "skipped" | "failed";
+
+export type WeeklyReportJob = {
+  id: string;
+  type: "weekly";
+  periodStart: string;
+  periodEnd: string;
+  status: WeeklyReportJobStatus;
+  reason: string | null;
+  error: string | null;
+  locale: "en" | "fi";
+  model: string;
+  attempts: number;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+};
+
+export type WeeklyJobAndSummary = {
+  job: WeeklyReportJob | null;
+  summary: AthleteWeeklySummary | null;
+};
+
 export type AthleteGoalType = "near" | "season" | "long_term";
 
 export type AthleteGoal = {

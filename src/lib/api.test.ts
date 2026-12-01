@@ -15,6 +15,10 @@ import {
   fetchAthleteGoals,
   fetchAthleteOnboardingSummary,
   fetchAthleteWeeklySummary,
+  createWeeklyReport,
+  fetchWeeklyJobAndSummary,
+  fetchWeeklyJobs,
+  regenerateWeeklyReport,
   fetchAthleteProfileFields,
   fetchAthletes,
   fetchCurrentAppUser,
@@ -300,6 +304,95 @@ describe("api client", () => {
       `http://api.test/api/athletes/${athleteId}/summaries?type=weekly`,
     );
     expect(saved).toEqual(summary);
+  });
+
+  it("fetches weekly jobs in a Monday window", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const athleteId = "22222222-2222-4222-8222-222222222222";
+    const jobs = [
+      {
+        id: "00000000-0000-4000-8000-000000000012",
+        type: "weekly" as const,
+        periodStart: "2026-10-19",
+        periodEnd: "2026-10-26",
+        status: "done" as const,
+        reason: null,
+        error: null,
+        locale: "en" as const,
+        model: "gpt-6-luna",
+        attempts: 1,
+        createdAt: "2026-12-01T09:00:00.000Z",
+        startedAt: "2026-12-01T09:00:00.000Z",
+        finishedAt: "2026-12-01T09:00:02.000Z",
+      },
+    ];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ jobs }),
+      }),
+    );
+
+    const listed = await fetchWeeklyJobs("test-token", athleteId, "2026-10-12", "2026-11-02");
+
+    expect(vi.mocked(fetch).mock.calls[0]?.[0]).toBe(
+      `http://api.test/api/athletes/${athleteId}/summaries/weekly?from=2026-10-12&to=2026-11-02`,
+    );
+    expect(listed).toEqual(jobs);
+  });
+
+  it("fetches one week's job and summary", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const athleteId = "22222222-2222-4222-8222-222222222222";
+    const payload = { job: null, summary: null };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => payload,
+      }),
+    );
+
+    const read = await fetchWeeklyJobAndSummary("test-token", athleteId, "2026-10-19");
+
+    expect(vi.mocked(fetch).mock.calls[0]?.[0]).toBe(
+      `http://api.test/api/athletes/${athleteId}/summaries/weekly/2026-10-19`,
+    );
+    expect(read).toEqual(payload);
+  });
+
+  it("creates and regenerates a weekly report", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const athleteId = "22222222-2222-4222-8222-222222222222";
+    const payload = { job: null, summary: null };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => payload,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => payload,
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const body = { weekStart: "2026-10-19", timeZone: "Europe/Helsinki", locale: "fi" as const };
+    await createWeeklyReport("test-token", athleteId, body);
+    await regenerateWeeklyReport("test-token", athleteId, body);
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `http://api.test/api/athletes/${athleteId}/summaries/weekly`,
+    );
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "POST" });
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(
+      `http://api.test/api/athletes/${athleteId}/summaries/weekly/regenerate`,
+    );
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual(body);
   });
 
   it("fetches the current goals", async () => {

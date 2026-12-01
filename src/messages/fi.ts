@@ -56,6 +56,7 @@ export const fi = {
     stats: "Tilastot",
     event: "Tapahtuma",
     video: "Video",
+    reports: "Raportit",
     athletePages: "Urheilijan sivut",
     pendingInvites: (count: number) => (count <= 0 ? "Kutsut" : `Kutsut, ${count} odottavaa`),
     pendingMenu: (count: number) =>
@@ -63,6 +64,7 @@ export const fi = {
     accountMenuPending: (count: number) =>
       count === 1 ? "Tilivalikko, 1 odottava kutsu" : `Tilivalikko, ${count} odottavaa kutsua`,
     backToEvent: "← Takaisin tapahtumaan",
+    backToReports: "← Raportit",
   },
   dashboard: {
     todayEyebrow: "Tänään",
@@ -309,6 +311,7 @@ export const fi = {
     startInterview: "Avaa haastattelu",
     updateInterview: "Päivitä haastattelu",
     weeklyReport: "Viikkoraportti",
+    allReports: "Kaikki raportit",
     effortLevel: {
       easy: "Kevyt",
       moderate: "Kohtalainen",
@@ -331,6 +334,25 @@ export const fi = {
     yes: "Kyllä",
     no: "Ei",
     invalidNumber: "Anna kelvollinen numero.",
+  },
+  reports: {
+    empty: "Ei viikkoraportteja tällä jaksolla.",
+    previousWindow: "Aiemmat viikot",
+    nextWindow: "Myöhemmät viikot",
+    week: (week: number) => `Viikko ${week}`,
+    noReport: "Tältä viikolta ei ole vielä raporttia.",
+    weekNotEnded: "Tämä viikko ei ole vielä päättynyt.",
+    generate: "Luo raportti",
+    regenerate: "Luo uudelleen",
+    generating: "Luodaan…",
+    status: {
+      none: "Ei luotu",
+      pending: "Odottaa",
+      running: "Käynnissä",
+      done: "Valmis",
+      skipped: "Ohitettu",
+      failed: "Epäonnistui",
+    },
   },
   invites: {
     title: "Kutsut",
@@ -380,7 +402,7 @@ export const fi = {
     free: "Ilmainen",
     upgrade: "Päivitä tilaus",
     thisMonth: "Tämä kuukausi",
-    limitReached: "Olet saavuttanut tämän kuukauden keskustelurajan.",
+    limitReached: "Olet saavuttanut tämän kuukauden käyttörajan.",
     inputTokens: "Input tokenit",
     outputTokens: "Output tokenit",
     remaining: (count: string) => `${count} jäljellä`,
@@ -464,6 +486,7 @@ export const fi = {
     loadAccess: "Käyttöoikeuksia ei voitu ladata",
     loadInvitations: "Kutsuja ei voitu ladata",
     loadUsage: "Käyttötietoja ei voitu ladata",
+    loadReports: "Raportteja ei voitu ladata",
     loadSports: "Lajeja ei voitu ladata",
     loadChat: "Keskustelua ei voitu ladata",
     loadMessages: "Viestejä ei voitu ladata",

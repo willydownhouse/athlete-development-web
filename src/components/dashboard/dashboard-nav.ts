@@ -72,6 +72,23 @@ export function athleteProfileHref(athleteId: string): string {
   return `/athlete/${encodeURIComponent(athleteId)}/profile`;
 }
 
+export function athleteReportsHref(
+  athleteId: string,
+  range?: { from: string; to: string },
+): string {
+  const path = `/athlete/${encodeURIComponent(athleteId)}/reports`;
+  if (!range) {
+    return path;
+  }
+
+  const params = new URLSearchParams({ from: range.from, to: range.to });
+  return `${path}?${params.toString()}`;
+}
+
+export function athleteWeeklyReportHref(athleteId: string, weekStart: string): string {
+  return `/athlete/${encodeURIComponent(athleteId)}/reports/weekly/${encodeURIComponent(weekStart)}`;
+}
+
 export function onboardingInterviewHref(athleteId: string): string {
   const params = new URLSearchParams({
     [ONBOARDING_ATHLETE_QUERY_PARAM]: athleteId,
@@ -233,6 +250,14 @@ export function appShellMobileTitle(
 
   if (/^\/athlete\/[^/]+\/profile\/?$/.test(pathname)) {
     return messages.nav.profile;
+  }
+
+  if (/^\/athlete\/[^/]+\/reports\/weekly\/[^/]+\/?$/.test(pathname)) {
+    return messages.profile.weeklyReport;
+  }
+
+  if (/^\/athlete\/[^/]+\/reports\/?$/.test(pathname)) {
+    return messages.nav.reports;
   }
 
   if (/^\/athlete\/[^/]+\/event\/[^/]+\/media\/[^/]+\/?$/.test(pathname)) {
