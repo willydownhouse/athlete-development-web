@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { defaultDashboardHref } from "@/components/dashboard/dashboard-nav";
 import { useAppShellAthletes } from "@/lib/app-shell-context";
+import { canGoBackInApp } from "@/lib/in-app-history";
 import { useAppLocale } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
 
@@ -24,7 +25,7 @@ export function BackLink({ fallbackHref, desktopOnly = false }: BackLinkProps) {
         desktopOnly ? "hidden lg:inline-flex" : "inline-flex"
       } items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200`}
       onClick={() => {
-        if (window.history.length > 1) {
+        if (canGoBackInApp()) {
           router.back();
           return;
         }

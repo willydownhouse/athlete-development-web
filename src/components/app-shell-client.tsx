@@ -15,6 +15,7 @@ import {
   pendingInvitesMenuButtonLabel,
 } from "@/components/dashboard/dashboard-nav";
 import { AppShellAthletesProvider } from "@/lib/app-shell-context";
+import { recordInAppPath } from "@/lib/in-app-history";
 import type { AppLocale } from "@/lib/locale";
 import { LocaleProvider } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
@@ -92,6 +93,7 @@ export function AppShellClient({
   }, []);
 
   useEffect(() => {
+    recordInAppPath(pathname);
     forgetLocalEventVideosOutsideEvent(athleteEventIdFromPath(pathname));
   }, [pathname]);
 
