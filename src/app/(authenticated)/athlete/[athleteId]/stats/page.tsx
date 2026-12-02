@@ -49,7 +49,7 @@ export default async function AthleteStatsPage({ params, searchParams }: Athlete
           {messages.stats.title}
         </h1>
 
-        <div className="mt-6">
+        <div className="lg:mt-6">
           <HockeyStatsSection
             athleteId={selectedAthlete.id}
             sportName={selectedAthlete.focusSport.name}

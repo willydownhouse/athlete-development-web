@@ -108,7 +108,7 @@ export async function DashboardAthleteContent({
           </Suspense>
         }
       />
-      <div className="mt-6 flex flex-col gap-3.5">
+      <div className="mt-3 flex flex-col gap-3.5 lg:mt-6">
         <Suspense fallback={null}>
           <DashboardInterviewCard athlete={selectedAthlete} />
         </Suspense>

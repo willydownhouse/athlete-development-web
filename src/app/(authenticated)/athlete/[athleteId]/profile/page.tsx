@@ -72,14 +72,6 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
           <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only">
             {messages.nav.profile}
           </h1>
-          {accessHref ? (
-            <Link
-              href={accessHref}
-              className="ml-auto text-sm font-medium text-zinc-300 transition hover:text-white lg:hidden"
-            >
-              {messages.nav.access}
-            </Link>
-          ) : null}
           <nav className="hidden shrink-0 items-center gap-3 lg:flex">
             {statsHref ? (
               <Link
@@ -112,15 +104,29 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
           </nav>
         </div>
 
-        <section className="relative mt-6 rounded-2xl bg-[#171b22] px-4 py-5 sm:px-5 lg:flex lg:items-start lg:gap-8">
+        <section className="relative grid lg:mt-6 lg:flex lg:items-start lg:gap-8 lg:rounded-2xl lg:bg-[#171b22] lg:px-5 lg:py-5">
+          <div
+            aria-hidden="true"
+            className="col-start-1 row-start-2 row-span-2 rounded-2xl bg-[#171b22] lg:hidden"
+          />
           <AthleteProfilePhoto
             athleteId={selectedAthlete.id}
             athleteName={selectedAthlete.name}
             initials={athleteInitials(selectedAthlete.name)}
             initialMedia={profileMedia}
+            mobileLeading={
+              accessHref ? (
+                <Link
+                  href={accessHref}
+                  className="text-sm font-medium text-zinc-300 transition hover:text-white"
+                >
+                  {messages.nav.access}
+                </Link>
+              ) : null
+            }
           />
 
-          <div className="mt-6 min-w-0 flex-1 lg:mt-0 lg:pr-12">
+          <div className="col-start-1 row-start-3 mt-6 min-w-0 flex-1 px-4 pb-5 sm:px-5 lg:mt-0 lg:p-0 lg:pr-12">
             <AthleteProfileForm
               athleteId={selectedAthlete.id}
               name={selectedAthlete.name}

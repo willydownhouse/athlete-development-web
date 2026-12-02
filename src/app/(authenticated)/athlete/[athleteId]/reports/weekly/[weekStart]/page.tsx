@@ -2,11 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
-import {
-  athleteReportsHref,
-  backToTodayLabel,
-  dashboardHref,
-} from "@/components/dashboard/dashboard-nav";
+import { BackLink } from "@/components/dashboard/back-link";
+import { athleteReportsHref, dashboardHref } from "@/components/dashboard/dashboard-nav";
 import { WEEKLY_JOB_STATUS_CHIP } from "@/components/reports/weekly-job-status";
 import { WeeklyReportCard } from "@/components/reports/weekly-report-card";
 import { WeeklyReportWriteForm } from "@/components/reports/weekly-report-write-form";
@@ -97,12 +94,7 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
           >
             {messages.nav.backToReports}
           </Link>
-          <Link
-            href={dashboardHref(selectedAthlete.id)}
-            className="hidden items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200 lg:inline-flex"
-          >
-            {backToTodayLabel(locale)}
-          </Link>
+          <BackLink desktopOnly fallbackHref={dashboardHref(selectedAthlete.id)} />
         </div>
 
         <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">

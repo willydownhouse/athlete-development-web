@@ -98,7 +98,7 @@ export function WeeklyReportCard({ summary, goals, locale, headerAction }: Weekl
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-[#9ec9e8]">{messages.profile.weeklyReport}</p>
-          <p className="mt-1 text-lg font-semibold tracking-tight text-white">{range}</p>
+          <p className="mt-0.5 text-xs tracking-wide text-zinc-500">{range}</p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
           {headerAction}

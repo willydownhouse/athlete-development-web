@@ -3,11 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
-import {
-  athleteProfileHref,
-  backToTodayLabel,
-  dashboardHref,
-} from "@/components/dashboard/dashboard-nav";
+import { BackLink } from "@/components/dashboard/back-link";
+import { athleteProfileHref, dashboardHref } from "@/components/dashboard/dashboard-nav";
 import { WeeklyJobsSection } from "@/components/reports/weekly-jobs-section";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { getRequestLocale } from "@/lib/locale-server";
@@ -49,12 +46,7 @@ export default async function AthleteReportsPage({
           >
             {messages.nav.profile}
           </Link>
-          <Link
-            href={dashboardHref(selectedAthlete.id)}
-            className="hidden items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200 lg:inline-flex"
-          >
-            {backToTodayLabel(locale)}
-          </Link>
+          <BackLink desktopOnly fallbackHref={dashboardHref(selectedAthlete.id)} />
         </div>
 
         <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">
