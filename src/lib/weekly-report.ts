@@ -187,8 +187,10 @@ export function resolveWeeklyJobListRange(
   };
 }
 
+const WEEKLY_REPORT_REGENERATION_LIMIT = 3;
+
 export type WeeklyReportWriteAction = {
-  mode: "create" | "regenerate" | "busy";
+  mode: "create" | "regenerate" | "busy" | "limit";
   label: "generate" | "regenerate";
 };
 
@@ -221,6 +223,10 @@ export function resolveWeeklyReportWrite(
   }
 
   if (job.status === "done") {
+    if (job.regenerationCount >= WEEKLY_REPORT_REGENERATION_LIMIT) {
+      return { mode: "limit", label: "regenerate" };
+    }
+
     return { mode: "regenerate", label: "regenerate" };
   }
 

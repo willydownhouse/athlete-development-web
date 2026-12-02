@@ -81,6 +81,7 @@ describe("weekly job list range", () => {
       locale: "en" as const,
       model: "gpt-6-luna",
       attempts: 1,
+      regenerationCount: 0,
       createdAt: "2026-12-01T09:00:00.000Z",
       startedAt: "2026-12-01T09:00:00.000Z",
       finishedAt: "2026-12-01T09:00:02.000Z",
@@ -133,6 +134,7 @@ describe("resolveWeeklyReportWrite", () => {
     locale: "en",
     model: "gpt-6-luna",
     attempts: 1,
+    regenerationCount: 0,
     createdAt: "2026-12-01T09:00:00.000Z",
     startedAt: "2026-12-01T09:00:00.000Z",
     finishedAt: status === "running" || status === "pending" ? null : "2026-12-01T09:00:02.000Z",
@@ -161,6 +163,21 @@ describe("resolveWeeklyReportWrite", () => {
     });
     expect(resolveWeeklyReportWrite(job("running"), false)).toEqual({
       mode: "busy",
+      label: "generate",
+    });
+  });
+
+  it("hides regenerate after three replacements of a done report", () => {
+    expect(resolveWeeklyReportWrite({ ...job("done"), regenerationCount: 2 }, true)).toEqual({
+      mode: "regenerate",
+      label: "regenerate",
+    });
+    expect(resolveWeeklyReportWrite({ ...job("done"), regenerationCount: 3 }, true)).toEqual({
+      mode: "limit",
+      label: "regenerate",
+    });
+    expect(resolveWeeklyReportWrite({ ...job("failed"), regenerationCount: 3 }, false)).toEqual({
+      mode: "create",
       label: "generate",
     });
   });

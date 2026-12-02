@@ -108,6 +108,7 @@ export type WeeklyReportJob = {
   locale: "en" | "fi";
   model: string;
   attempts: number;
+  regenerationCount: number;
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;

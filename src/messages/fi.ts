@@ -344,6 +344,7 @@ export const fi = {
     weekNotEnded: "Tämä viikko ei ole vielä päättynyt.",
     generate: "Luo raportti",
     regenerate: "Luo uudelleen",
+    regenerationLimit: "Tämä viikko on jo luotu uudelleen 3 kertaa.",
     generating: "Luodaan…",
     status: {
       none: "Ei luotu",

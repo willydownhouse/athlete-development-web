@@ -322,6 +322,7 @@ describe("api client", () => {
         locale: "en" as const,
         model: "gpt-6-luna",
         attempts: 1,
+        regenerationCount: 0,
         createdAt: "2026-12-01T09:00:00.000Z",
         startedAt: "2026-12-01T09:00:00.000Z",
         finishedAt: "2026-12-01T09:00:02.000Z",

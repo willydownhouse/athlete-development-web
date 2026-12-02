@@ -337,6 +337,7 @@ export const en = {
     weekNotEnded: "This week has not ended yet.",
     generate: "Generate report",
     regenerate: "Regenerate",
+    regenerationLimit: "This week has already been regenerated 3 times.",
     generating: "Generating…",
     status: {
       none: "Not generated",

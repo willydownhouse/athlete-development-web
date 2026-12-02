@@ -62,6 +62,8 @@ export function WeeklyReportWriteForm({
             {label}
           </SubmitButton>
         </div>
+      ) : write.mode === "limit" ? (
+        <p className="mt-6 text-sm text-zinc-400">{messages.reports.regenerationLimit}</p>
       ) : (
         <form action={formAction} className="mt-6 space-y-3">
           <input type="hidden" name="athleteId" value={athleteId} />
