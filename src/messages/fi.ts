@@ -60,7 +60,8 @@ export const fi = {
     pendingInvites: (count: number) => (count <= 0 ? "Kutsut" : `Kutsut, ${count} odottavaa`),
     pendingMenu: (count: number) =>
       count <= 0 ? "Avaa valikko" : `Avaa valikko, ${count} odottavaa`,
-    backToToday: "← Takaisin Tänään-näkymään",
+    accountMenuPending: (count: number) =>
+      count === 1 ? "Tilivalikko, 1 odottava kutsu" : `Tilivalikko, ${count} odottavaa kutsua`,
     backToEvent: "← Takaisin tapahtumaan",
   },
   dashboard: {

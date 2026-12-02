@@ -3,12 +3,12 @@ import { redirect } from "next/navigation";
 
 import { athleteInitials } from "@/components/dashboard/athlete-meta";
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
+import { BackLink } from "@/components/dashboard/back-link";
 import {
   athleteAccessHref,
   athleteCalendarHref,
   athleteEventsHref,
   athleteStatsHref,
-  backToTodayLabel,
   dashboardHref,
 } from "@/components/dashboard/dashboard-nav";
 import { AthleteProfileForm } from "@/components/profile/athlete-profile-form";
@@ -65,12 +65,7 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
   return (
     <>
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-6 pb-24 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
-        <Link
-          href={dashboardHref(selectedAthlete.id)}
-          className="hidden items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200 lg:inline-flex"
-        >
-          {backToTodayLabel(locale)}
-        </Link>
+        <BackLink desktopOnly fallbackHref={dashboardHref(selectedAthlete.id)} />
 
         <div className="flex items-center justify-between gap-3 lg:mt-4">
           <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only">

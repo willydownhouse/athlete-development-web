@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CalendarSection } from "@/components/calendar/calendar-section";
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
-import { dashboardHref, backToTodayLabel } from "@/components/dashboard/dashboard-nav";
+import { BackLink } from "@/components/dashboard/back-link";
+import { dashboardHref } from "@/components/dashboard/dashboard-nav";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { loadCalendarMonthEvents } from "@/lib/calendar-event-data";
 import { getRequestLocale } from "@/lib/locale-server";
@@ -38,12 +38,7 @@ export default async function AthleteCalendarPage({ params }: AthleteCalendarPag
   return (
     <>
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
-        <Link
-          href={dashboardHref(normalizedAthleteId)}
-          className="hidden items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200 lg:inline-flex"
-        >
-          {backToTodayLabel(locale)}
-        </Link>
+        <BackLink desktopOnly fallbackHref={dashboardHref(normalizedAthleteId)} />
 
         <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">
           {messages.calendar.title}

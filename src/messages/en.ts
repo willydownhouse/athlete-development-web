@@ -57,7 +57,8 @@ export const en = {
     athletePages: "Athlete pages",
     pendingInvites: (count: number) => (count <= 0 ? "Invites" : `Invites, ${count} pending`),
     pendingMenu: (count: number) => (count <= 0 ? "Open menu" : `Open menu, ${count} pending`),
-    backToToday: "← Back to Today",
+    accountMenuPending: (count: number) =>
+      count === 1 ? "Account menu, 1 pending invite" : `Account menu, ${count} pending invites`,
     backToEvent: "← Back to event",
   },
   dashboard: {

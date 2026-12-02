@@ -6,7 +6,9 @@ import { getRequestLocale } from "@/lib/locale-server";
 import type { Athlete } from "@/lib/types";
 
 type AppShellProps = {
+  userName: string;
   userEmail: string;
+  userImage?: string | null;
   isAdmin?: boolean;
   athletes?: Athlete[];
   children: React.ReactNode;

@@ -23,7 +23,13 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
   const [athletes, isAdmin] = await Promise.all([loadShellAthletes(token), getIsAdminUser()]);
 
   return (
-    <AppShell userEmail={session.user.email ?? ""} isAdmin={isAdmin} athletes={athletes}>
+    <AppShell
+      userName={session.user.name ?? ""}
+      userEmail={session.user.email ?? ""}
+      userImage={session.user.image ?? null}
+      isAdmin={isAdmin}
+      athletes={athletes}
+    >
       <RefreshOnResume />
       {children}
     </AppShell>

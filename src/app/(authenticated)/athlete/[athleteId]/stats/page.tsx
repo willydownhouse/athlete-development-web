@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
-import { dashboardHref, backToTodayLabel } from "@/components/dashboard/dashboard-nav";
+import { BackLink } from "@/components/dashboard/back-link";
+import { dashboardHref } from "@/components/dashboard/dashboard-nav";
 import { HockeyStats } from "@/components/dashboard/hockey-stats";
 import { HockeyStatsSection } from "@/components/dashboard/hockey-stats-section";
 import { HockeyStatsGridSkeleton } from "@/components/dashboard/dashboard-skeletons";
@@ -43,12 +43,7 @@ export default async function AthleteStatsPage({ params, searchParams }: Athlete
   return (
     <>
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
-        <Link
-          href={dashboardHref(selectedAthlete.id)}
-          className="hidden items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200 lg:inline-flex"
-        >
-          {backToTodayLabel(locale)}
-        </Link>
+        <BackLink desktopOnly fallbackHref={dashboardHref(selectedAthlete.id)} />
 
         <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">
           {messages.stats.title}

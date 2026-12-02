@@ -5,11 +5,8 @@ import { Suspense } from "react";
 import { AccessList, AccessListSkeleton } from "@/components/access/access-list";
 import { InviteForm } from "@/components/access/invite-form";
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
-import {
-  athleteProfileHref,
-  backToTodayLabel,
-  dashboardHref,
-} from "@/components/dashboard/dashboard-nav";
+import { BackLink } from "@/components/dashboard/back-link";
+import { athleteProfileHref, dashboardHref } from "@/components/dashboard/dashboard-nav";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { isParentRelationship } from "@/lib/athlete-access-display";
 import { getRequestLocale } from "@/lib/locale-server";
@@ -45,12 +42,7 @@ export default async function AthleteAccessPage({ params }: AthleteAccessPagePro
           >
             {messages.nav.profile}
           </Link>
-          <Link
-            href={dashboardHref(selectedAthlete.id)}
-            className="hidden items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200 lg:inline-flex"
-          >
-            {backToTodayLabel(locale)}
-          </Link>
+          <BackLink desktopOnly fallbackHref={dashboardHref(selectedAthlete.id)} />
         </div>
 
         <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { EventTobyDockSkeleton, EventTobySection } from "@/components/chat/event-toby-section";
-import { dashboardHref, backToTodayLabel } from "@/components/dashboard/dashboard-nav";
+import { BackLink } from "@/components/dashboard/back-link";
+import { dashboardHref } from "@/components/dashboard/dashboard-nav";
 import { EventDetailSkeleton } from "@/components/dashboard/dashboard-skeletons";
 import { EventDetailSection } from "@/components/dashboard/event-detail-section";
 import { EventPageFrame } from "@/components/dashboard/event-page-frame";
@@ -43,12 +43,7 @@ export default async function AthleteEventPage({ params }: AthleteEventPageProps
         </Suspense>
       }
     >
-      <Link
-        href={dashboardHref(selectedAthlete.id)}
-        className="inline-flex items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200"
-      >
-        {backToTodayLabel(locale)}
-      </Link>
+      <BackLink fallbackHref={dashboardHref(selectedAthlete.id)} />
 
       <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">
         {messages.nav.event}
