@@ -1,17 +1,11 @@
 export type UserRole = "user" | "maintainer" | "admin";
 
-type UsageUnitTotals = {
-  used: number;
-  limit: number;
-  remaining: number;
-};
-
 export type MonthlyUsage = {
   periodStart: string;
   periodEnd: string;
   limitReached: boolean;
-  inputTokens: UsageUnitTotals;
-  outputTokens: UsageUnitTotals;
+  /** 0–100 filled width of the usage bar. */
+  percent: number;
 };
 
 export type AthleteAccessRole = "parent" | "athlete";

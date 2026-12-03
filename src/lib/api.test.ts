@@ -94,8 +94,7 @@ describe("api client", () => {
         periodStart: "2026-09-01T00:00:00.000Z",
         periodEnd: "2026-10-01T00:00:00.000Z",
         limitReached: false,
-        inputTokens: { used: 50, limit: 500000, remaining: 499950 },
-        outputTokens: { used: 7, limit: 30000, remaining: 29993 },
+        percent: 47,
       }),
     });
 
@@ -108,8 +107,7 @@ describe("api client", () => {
     const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
     expect(options.cache).toBe("no-store");
     expect(new Headers(options.headers).get("Authorization")).toBe("Bearer test-token");
-    expect(usage.inputTokens.used).toBe(50);
-    expect(usage.outputTokens.used).toBe(7);
+    expect(usage.percent).toBe(47);
   });
 
   it("fetches athletes for the logged-in user", async () => {

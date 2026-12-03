@@ -394,11 +394,7 @@ export const en = {
     currentPlan: "Current plan",
     free: "Free",
     upgrade: "Upgrade plan",
-    thisMonth: "This month",
     limitReached: "You've reached this month's usage limit.",
-    inputTokens: "Input tokens",
-    outputTokens: "Output tokens",
-    remaining: (count: string) => `${count} remaining`,
   },
   calendar: {
     title: "Calendar",

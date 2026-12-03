@@ -402,11 +402,7 @@ export const fi = {
     currentPlan: "Nykyinen tilaus",
     free: "Ilmainen",
     upgrade: "Päivitä tilaus",
-    thisMonth: "Tämä kuukausi",
     limitReached: "Olet saavuttanut tämän kuukauden käyttörajan.",
-    inputTokens: "Input tokenit",
-    outputTokens: "Output tokenit",
-    remaining: (count: string) => `${count} jäljellä`,
   },
   calendar: {
     title: "Kalenteri",
