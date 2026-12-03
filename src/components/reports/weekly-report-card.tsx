@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode, type SyntheticEvent } from "react";
 
 import type { AppLocale } from "@/lib/locale";
 import { getMessages } from "@/lib/messages";
@@ -81,130 +83,129 @@ type WeeklyReportCardProps = {
   goals: AthleteGoal[];
   locale: AppLocale;
   headerAction?: ReactNode;
+  defaultOpen?: boolean;
 };
 
-export function WeeklyReportCard({ summary, goals, locale, headerAction }: WeeklyReportCardProps) {
+export function WeeklyReportCard({
+  summary,
+  goals,
+  locale,
+  headerAction,
+  defaultOpen = false,
+}: WeeklyReportCardProps) {
   const messages = getMessages(locale);
   const report = summary.report;
   const range = formatWeeklyPeriodRange(summary.periodStart, summary.periodEnd, locale);
-  const hasDetails =
-    report.highlights.length > 0 ||
-    report.concerns.length > 0 ||
-    report.goalProgress.length > 0 ||
-    report.nextFocus.length > 0 ||
-    report.dataQuality.length > 0;
-  const header = (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold text-[#9ec9e8]">{messages.profile.weeklyReport}</p>
-          <p className="mt-0.5 text-xs tracking-wide text-zinc-500">{range}</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          {headerAction}
-          {hasDetails ? (
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="mt-1 size-4 text-[#9ec9e8] transition group-open:rotate-180"
-            >
-              <path d="M5 7.5 10 12.5 15 7.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          ) : null}
-        </div>
-      </div>
-      <div className="mt-4">
-        <span
-          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${EFFORT_CHIP[report.effort.level]}`}
-        >
-          {messages.profile.effortLevel[report.effort.level]}
-        </span>
-        <p className="mt-2 text-sm leading-6 text-zinc-200">{report.effort.reason}</p>
-      </div>
-      {report.whatHappened ? (
-        <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-zinc-100">
-          {report.whatHappened}
-        </p>
-      ) : null}
-    </>
-  );
+  const [open, setOpen] = useState(defaultOpen);
   const headerClassName = "bg-gradient-to-b from-[#1e2530] to-[#171b22] px-4 py-5 sm:px-5";
+
+  function onToggle(event: SyntheticEvent<HTMLDetailsElement>) {
+    setOpen(event.currentTarget.open);
+  }
 
   return (
     <section className="overflow-hidden rounded-2xl bg-[#171b22]">
-      {hasDetails ? (
-        <details className="group">
-          <summary
-            className={`${headerClassName} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
-          >
-            {header}
-          </summary>
-          <div className="px-4 pb-1 sm:px-5">
-            <ReportLines
-              title={messages.profile.reportSections.highlights}
-              lines={report.highlights}
-              tone="highlights"
-            />
-            <ReportLines
-              title={messages.profile.reportSections.concerns}
-              lines={report.concerns}
-              tone="concerns"
-            />
-
-            {report.goalProgress.length > 0 ? (
-              <section className="py-4">
-                <h3 className={`text-xs font-semibold ${SECTION_TONE.goals}`}>
-                  {messages.profile.reportSections.goalProgress}
-                </h3>
-                <ul className="mt-3 list-none">
-                  {report.goalProgress.map((item) => {
-                    const goal = goalDetails(goals, item.goalId);
-                    return (
-                      <GoalProgress
-                        key={item.goalId}
-                        name={goal.name}
-                        goalType={goal.goalType}
-                        status={item.status}
-                        statusLabel={messages.profile.goalStatus[item.status]}
-                        evidence={item.evidence}
-                      />
-                    );
-                  })}
-                </ul>
-              </section>
-            ) : null}
-
-            {report.nextFocus.length > 0 ? (
-              <section className="py-4">
-                <h3 className={`text-xs font-semibold ${SECTION_TONE.nextFocus}`}>
-                  {messages.profile.reportSections.nextFocus}
-                </h3>
-                <ul className="mt-2 list-none space-y-1.5">
-                  {report.nextFocus.map((item, index) => (
-                    <li key={`${item.goalId}-${index}`} className="text-sm leading-6 text-zinc-200">
-                      {item.text}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            {report.dataQuality ? (
-              <section className="py-4">
-                <h3 className={`text-xs font-semibold ${SECTION_TONE.data}`}>
-                  {messages.profile.reportSections.dataQuality}
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-zinc-400">{report.dataQuality}</p>
-              </section>
-            ) : null}
+      <details className="group" open={open} onToggle={onToggle}>
+        <summary
+          className={`${headerClassName} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#9ec9e8]">
+                {messages.profile.weeklyReport}
+              </p>
+              <p className="mt-0.5 text-xs tracking-wide text-zinc-500">{range}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
+              {headerAction}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="size-4 text-[#9ec9e8] transition group-open:rotate-180"
+              >
+                <path d="M5 7.5 10 12.5 15 7.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
           </div>
-        </details>
-      ) : (
-        <div className={headerClassName}>{header}</div>
-      )}
+        </summary>
+
+        <div className="px-4 pb-1 sm:px-5">
+          <div className="pt-1">
+            <span
+              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${EFFORT_CHIP[report.effort.level]}`}
+            >
+              {messages.profile.effortLevel[report.effort.level]}
+            </span>
+            <p className="mt-2 text-sm leading-6 text-zinc-200">{report.effort.reason}</p>
+          </div>
+          {report.whatHappened ? (
+            <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-zinc-100">
+              {report.whatHappened}
+            </p>
+          ) : null}
+
+          <ReportLines
+            title={messages.profile.reportSections.highlights}
+            lines={report.highlights}
+            tone="highlights"
+          />
+          <ReportLines
+            title={messages.profile.reportSections.concerns}
+            lines={report.concerns}
+            tone="concerns"
+          />
+
+          {report.goalProgress.length > 0 ? (
+            <section className="py-4">
+              <h3 className={`text-xs font-semibold ${SECTION_TONE.goals}`}>
+                {messages.profile.reportSections.goalProgress}
+              </h3>
+              <ul className="mt-3 list-none">
+                {report.goalProgress.map((item) => {
+                  const goal = goalDetails(goals, item.goalId);
+                  return (
+                    <GoalProgress
+                      key={item.goalId}
+                      name={goal.name}
+                      goalType={goal.goalType}
+                      status={item.status}
+                      statusLabel={messages.profile.goalStatus[item.status]}
+                      evidence={item.evidence}
+                    />
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
+
+          {report.nextFocus.length > 0 ? (
+            <section className="py-4">
+              <h3 className={`text-xs font-semibold ${SECTION_TONE.nextFocus}`}>
+                {messages.profile.reportSections.nextFocus}
+              </h3>
+              <ul className="mt-2 list-none space-y-1.5">
+                {report.nextFocus.map((item, index) => (
+                  <li key={`${item.goalId}-${index}`} className="text-sm leading-6 text-zinc-200">
+                    {item.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {report.dataQuality ? (
+            <section className="py-4">
+              <h3 className={`text-xs font-semibold ${SECTION_TONE.data}`}>
+                {messages.profile.reportSections.dataQuality}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-zinc-400">{report.dataQuality}</p>
+            </section>
+          ) : null}
+        </div>
+      </details>
     </section>
   );
 }

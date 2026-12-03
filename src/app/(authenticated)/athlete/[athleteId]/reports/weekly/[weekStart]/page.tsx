@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import { BackLink } from "@/components/dashboard/back-link";
-import { athleteReportsHref, dashboardHref } from "@/components/dashboard/dashboard-nav";
+import { dashboardHref, weeklyReportTitle } from "@/components/dashboard/dashboard-nav";
 import { WEEKLY_JOB_STATUS_CHIP } from "@/components/reports/weekly-job-status";
 import { WeeklyReportCard } from "@/components/reports/weekly-report-card";
 import { WeeklyReportWriteForm } from "@/components/reports/weekly-report-write-form";
@@ -61,12 +60,7 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
     return (
       <>
         <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
-          <Link
-            href={athleteReportsHref(selectedAthlete.id)}
-            className="inline-flex items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200"
-          >
-            {messages.nav.backToReports}
-          </Link>
+          <BackLink fallbackHref={dashboardHref(selectedAthlete.id)} />
           <p className="mt-6 rounded-2xl bg-[#2a1717] px-4 py-3 text-sm text-red-300">
             {messages.actions.loadReports}
           </p>
@@ -87,18 +81,10 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
   return (
     <>
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            href={athleteReportsHref(selectedAthlete.id)}
-            className="inline-flex items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200"
-          >
-            {messages.nav.backToReports}
-          </Link>
-          <BackLink desktopOnly fallbackHref={dashboardHref(selectedAthlete.id)} />
-        </div>
+        <BackLink fallbackHref={dashboardHref(selectedAthlete.id)} />
 
         <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">
-          {messages.profile.weeklyReport}
+          {weeklyReportTitle(weekStart, locale)}
         </h1>
         {result.summary ? null : (
           <p className="mt-4 text-lg font-semibold tracking-tight text-white lg:mt-2">
@@ -125,12 +111,17 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
             emptyLabel={messages.reports.noReport}
           >
             {result.summary ? (
-              <WeeklyReportCard summary={result.summary} goals={goals} locale={locale} />
+              <WeeklyReportCard
+                summary={result.summary}
+                goals={goals}
+                locale={locale}
+                defaultOpen
+              />
             ) : null}
           </WeeklyReportWriteForm>
         ) : result.summary ? (
           <div className="mt-6">
-            <WeeklyReportCard summary={result.summary} goals={goals} locale={locale} />
+            <WeeklyReportCard summary={result.summary} goals={goals} locale={locale} defaultOpen />
           </div>
         ) : (
           <p className="mt-6 rounded-2xl bg-[#171b22] px-4 py-5 text-sm text-zinc-400">

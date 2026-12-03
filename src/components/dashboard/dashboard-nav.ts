@@ -3,6 +3,7 @@ import type { HockeyStatsPeriod } from "@/lib/hockey-stats/period";
 import { DEFAULT_APP_LOCALE, type AppLocale } from "@/lib/locale";
 import { getMessages } from "@/lib/messages";
 import { ONBOARDING_ATHLETE_QUERY_PARAM, onboardingChatQuery } from "@/lib/onboarding-chat";
+import { isoWeekFromMonday } from "@/lib/weekly-report";
 
 export const CHAT_HREF = "/chat";
 export const USAGE_HREF = "/usage";
@@ -252,8 +253,9 @@ export function appShellMobileTitle(
     return messages.nav.profile;
   }
 
-  if (/^\/athlete\/[^/]+\/reports\/weekly\/[^/]+\/?$/.test(pathname)) {
-    return messages.profile.weeklyReport;
+  const weeklyReportWeek = weeklyReportWeekStart(pathname);
+  if (weeklyReportWeek) {
+    return weeklyReportTitle(weeklyReportWeek, locale);
   }
 
   if (/^\/athlete\/[^/]+\/reports\/?$/.test(pathname)) {
@@ -273,4 +275,24 @@ export function appShellMobileTitle(
   }
 
   return messages.brand;
+}
+
+const weeklyReportPath = /^\/athlete\/[^/]+\/reports\/weekly\/([^/]+)\/?$/;
+
+function weeklyReportWeekStart(pathname: string): string | null {
+  const weekStart = weeklyReportPath.exec(pathname)?.[1];
+  return weekStart ? decodeURIComponent(weekStart) : null;
+}
+
+export function weeklyReportTitle(
+  weekStart: string,
+  locale: AppLocale = DEFAULT_APP_LOCALE,
+): string {
+  const messages = getMessages(locale);
+  const isoWeek = isoWeekFromMonday(weekStart);
+  if (isoWeek === null) {
+    return messages.profile.weeklyReport;
+  }
+
+  return messages.reports.week(isoWeek);
 }

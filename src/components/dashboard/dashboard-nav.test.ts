@@ -220,10 +220,9 @@ describe("reports nav", () => {
   it("uses Reports as the mobile title", () => {
     expect(appShellMobileTitle("/athlete/ath-1/reports")).toBe("Reports");
     expect(appShellMobileTitle("/athlete/ath-1/reports", "fi")).toBe("Raportit");
-    expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-10-19")).toBe("Weekly report");
-    expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-10-19", "fi")).toBe(
-      "Viikkoraportti",
-    );
+    expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-10-19")).toBe("Week 43");
+    expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-10-19", "fi")).toBe("Viikko 43");
+    expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-08-17", "fi")).toBe("Viikko 34");
   });
 });
 
