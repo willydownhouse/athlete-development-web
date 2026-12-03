@@ -63,12 +63,6 @@ export async function writeWeeklyReportAction(
     return { error: actions.generic };
   }
 
-  const refresh = () => {
-    revalidatePath(athleteWeeklyReportHref(athleteId, weekStart));
-    revalidatePath(athleteReportsHref(athleteId));
-    revalidatePath(athleteProfileHref(athleteId));
-  };
-
   try {
     const body = { weekStart, timeZone, locale };
     if (mode === "regenerate") {
@@ -77,10 +71,11 @@ export async function writeWeeklyReportAction(
       await createWeeklyReport(token, athleteId, body);
     }
 
-    refresh();
+    revalidatePath(athleteWeeklyReportHref(athleteId, weekStart));
+    revalidatePath(athleteReportsHref(athleteId));
+    revalidatePath(athleteProfileHref(athleteId));
     return {};
   } catch (error) {
-    refresh();
     return { error: passthroughOrGeneric(error, actions.generic) };
   }
 }
