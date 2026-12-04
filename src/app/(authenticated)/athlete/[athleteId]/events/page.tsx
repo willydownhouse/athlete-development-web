@@ -75,7 +75,7 @@ export default async function AthleteEventsPage({ params, searchParams }: Athlet
           {getMessages(locale).nav.history}
         </h1>
 
-        <div className="mt-6 space-y-4">
+        <div className="space-y-4 lg:mt-6">
           <EventsListFilters
             key={eventsListFilterKey(listParams)}
             eventTypes={eventTypes}

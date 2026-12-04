@@ -1,17 +1,11 @@
 export type UserRole = "user" | "maintainer" | "admin";
 
-type UsageUnitTotals = {
-  used: number;
-  limit: number;
-  remaining: number;
-};
-
 export type MonthlyUsage = {
   periodStart: string;
   periodEnd: string;
   limitReached: boolean;
-  inputTokens: UsageUnitTotals;
-  outputTokens: UsageUnitTotals;
+  /** 0–100 filled width of the usage bar. */
+  percent: number;
 };
 
 export type AthleteAccessRole = "parent" | "athlete";
@@ -62,6 +56,69 @@ export type AthleteOnboardingSummary = {
   type: "onboarding";
   text: string;
   updatedAt: string;
+};
+
+export type WeeklyReportGoalStatus = "forward" | "held_back" | "untouched";
+
+export type WeeklyEffortLevel = "easy" | "moderate" | "hard";
+
+type AthleteWeeklyReport = {
+  whatHappened: string;
+  effort: {
+    level: WeeklyEffortLevel;
+    reason: string;
+  };
+  goalProgress: Array<{
+    goalId: string;
+    status: WeeklyReportGoalStatus;
+    evidence: string[];
+  }>;
+  highlights: string[];
+  concerns: string[];
+  nextFocus: Array<{ goalId: string; text: string }>;
+  dataQuality: string;
+};
+
+export type WeeklySummaryGoal = {
+  id: string;
+  goalType: AthleteGoalType | null;
+  title: string | null;
+  description: string | null;
+};
+
+export type AthleteWeeklySummary = {
+  id: string;
+  sportId: string;
+  type: "weekly";
+  periodStart: string;
+  periodEnd: string;
+  report: AthleteWeeklyReport;
+  goals: WeeklySummaryGoal[];
+  updatedAt: string;
+};
+
+export type WeeklyReportJobStatus = "pending" | "running" | "done" | "skipped" | "failed";
+
+export type WeeklyReportJob = {
+  id: string;
+  type: "weekly";
+  periodStart: string;
+  periodEnd: string;
+  status: WeeklyReportJobStatus;
+  reason: string | null;
+  error: string | null;
+  locale: "en" | "fi";
+  model: string;
+  attempts: number;
+  regenerationCount: number;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+};
+
+export type WeeklyJobAndSummary = {
+  job: WeeklyReportJob | null;
+  summary: AthleteWeeklySummary | null;
 };
 
 export type AthleteGoalType = "near" | "season" | "long_term";

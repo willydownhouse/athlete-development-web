@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   canChangeProfileDateOfBirth,
+  canGenerateWeeklyReport,
   canStartOnboardingInterview,
   dateOnlyInputValue,
   isAtLeastAgeYears,
@@ -82,6 +83,16 @@ describe("canStartOnboardingInterview", () => {
   it("keeps an under-18 athlete out", () => {
     expect(canStartOnboardingInterview("athlete", "2008-09-20", now)).toBe(false);
     expect(canStartOnboardingInterview("athlete", null, now)).toBe(false);
+  });
+});
+
+describe("canGenerateWeeklyReport", () => {
+  const now = new Date("2026-09-19T15:00:00.000Z");
+
+  it("matches the parent-or-adult-athlete rule", () => {
+    expect(canGenerateWeeklyReport("parent", "2016-09-19", now)).toBe(true);
+    expect(canGenerateWeeklyReport("athlete", "2008-09-19", now)).toBe(true);
+    expect(canGenerateWeeklyReport("athlete", "2008-09-20", now)).toBe(false);
   });
 });
 
