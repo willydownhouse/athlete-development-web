@@ -79,6 +79,13 @@ type AthleteWeeklyReport = {
   dataQuality: string;
 };
 
+export type WeeklySummaryGoal = {
+  id: string;
+  goalType: AthleteGoalType | null;
+  title: string | null;
+  description: string | null;
+};
+
 export type AthleteWeeklySummary = {
   id: string;
   sportId: string;
@@ -86,6 +93,7 @@ export type AthleteWeeklySummary = {
   periodStart: string;
   periodEnd: string;
   report: AthleteWeeklyReport;
+  goals: WeeklySummaryGoal[];
   updatedAt: string;
 };
 

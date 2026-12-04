@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { athleteInitials } from "@/components/dashboard/athlete-meta";
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
@@ -14,7 +15,10 @@ import {
 import { AthleteProfileForm } from "@/components/profile/athlete-profile-form";
 import { ProfileGoalsSection } from "@/components/profile/profile-goals-section";
 import { ProfileOnboardingSection } from "@/components/profile/profile-onboarding-section";
-import { ProfileWeeklyReportSection } from "@/components/profile/profile-weekly-report-section";
+import {
+  ProfileWeeklyReportSection,
+  ProfileWeeklyReportSkeleton,
+} from "@/components/profile/profile-weekly-report-section";
 import { AthleteProfilePhoto } from "@/components/profile/athlete-profile-photo";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { fetchAthleteGoals, fetchAthleteProfileFields } from "@/lib/api";
@@ -140,7 +144,9 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
 
         <ProfileGoalsSection athleteId={selectedAthlete.id} goals={goals} />
 
-        <ProfileWeeklyReportSection athleteId={selectedAthlete.id} goals={goals} />
+        <Suspense fallback={<ProfileWeeklyReportSkeleton />}>
+          <ProfileWeeklyReportSection athleteId={selectedAthlete.id} />
+        </Suspense>
 
         <ProfileOnboardingSection
           athleteId={selectedAthlete.id}

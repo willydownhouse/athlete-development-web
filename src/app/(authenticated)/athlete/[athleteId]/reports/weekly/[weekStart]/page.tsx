@@ -7,7 +7,7 @@ import { WEEKLY_JOB_STATUS_CHIP } from "@/components/reports/weekly-job-status";
 import { WeeklyReportCard } from "@/components/reports/weekly-report-card";
 import { WeeklyReportWriteForm } from "@/components/reports/weekly-report-write-form";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
-import { fetchAthleteGoals, fetchWeeklyJobAndSummary } from "@/lib/api";
+import { fetchWeeklyJobAndSummary } from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
 import { canGenerateWeeklyReport } from "@/lib/date-of-birth";
 import { getRequestLocale } from "@/lib/locale-server";
@@ -50,12 +50,8 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
 
   const messages = getMessages(locale);
   let result;
-  let goals;
   try {
-    [result, goals] = await Promise.all([
-      fetchWeeklyJobAndSummary(token, selectedAthlete.id, weekStart),
-      fetchAthleteGoals(token, selectedAthlete.id),
-    ]);
+    result = await fetchWeeklyJobAndSummary(token, selectedAthlete.id, weekStart);
   } catch {
     return (
       <>
@@ -111,17 +107,12 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
             emptyLabel={messages.reports.noReport}
           >
             {result.summary ? (
-              <WeeklyReportCard
-                summary={result.summary}
-                goals={goals}
-                locale={locale}
-                defaultOpen
-              />
+              <WeeklyReportCard summary={result.summary} locale={locale} defaultOpen />
             ) : null}
           </WeeklyReportWriteForm>
         ) : result.summary ? (
           <div className="mt-6">
-            <WeeklyReportCard summary={result.summary} goals={goals} locale={locale} defaultOpen />
+            <WeeklyReportCard summary={result.summary} locale={locale} defaultOpen />
           </div>
         ) : (
           <p className="mt-6 rounded-2xl bg-[#171b22] px-4 py-5 text-sm text-zinc-400">

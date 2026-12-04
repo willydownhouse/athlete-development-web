@@ -286,6 +286,7 @@ describe("api client", () => {
         nextFocus: [],
         dataQuality: "One session had no RPE.",
       },
+      goals: [],
       updatedAt: "2026-11-18T12:00:00.000Z",
     };
     vi.stubGlobal(
