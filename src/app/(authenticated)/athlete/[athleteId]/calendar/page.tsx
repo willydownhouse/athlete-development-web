@@ -44,7 +44,7 @@ export default async function AthleteCalendarPage({ params }: AthleteCalendarPag
           {messages.calendar.title}
         </h1>
 
-        <div className="mt-6">
+        <div className="lg:mt-6">
           <CalendarSection
             athleteId={athlete.id}
             timeZone={timeZone}

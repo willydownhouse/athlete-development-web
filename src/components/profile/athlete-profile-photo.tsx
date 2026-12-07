@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 
 import {
   completeAthleteMediaUploadAction,
@@ -25,6 +25,7 @@ type AthleteProfilePhotoProps = {
   athleteName: string;
   initials: string;
   initialMedia: AthleteMediaItem | null;
+  mobileLeading?: ReactNode;
 };
 
 function profilePhotoErrorMessage(
@@ -47,6 +48,7 @@ export function AthleteProfilePhoto({
   athleteName,
   initials,
   initialMedia,
+  mobileLeading,
 }: AthleteProfilePhotoProps) {
   const messages = getMessages(useAppLocale());
   const inputRef = useRef<HTMLInputElement>(null);
@@ -287,7 +289,12 @@ export function AthleteProfilePhoto({
 
   return (
     <>
-      <div className="mb-3 flex justify-end lg:absolute lg:top-4 lg:right-5 lg:z-10 lg:mb-0">
+      <div
+        className={`col-start-1 row-start-1 mb-3 flex items-center gap-3 lg:absolute lg:top-4 lg:right-5 lg:z-10 lg:mb-0 lg:justify-end ${
+          mobileLeading ? "justify-between" : "justify-end"
+        }`}
+      >
+        {mobileLeading ? <div className="min-w-0 lg:hidden">{mobileLeading}</div> : null}
         <EventActionMenu
           aria-label={messages.profile.photoActions}
           items={[
@@ -312,7 +319,7 @@ export function AthleteProfilePhoto({
           ]}
         />
       </div>
-      <div className="w-full lg:w-56 lg:shrink-0">
+      <div className="col-start-1 row-start-2 w-full px-4 pt-5 sm:px-5 lg:w-56 lg:shrink-0 lg:p-0">
         <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-lg bg-[#2a2f38] text-2xl font-semibold text-white">
           {displaySrc ? (
             // Same-origin contentUrl is proxied by Next.js with cache headers.
