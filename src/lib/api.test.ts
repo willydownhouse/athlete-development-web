@@ -15,10 +15,10 @@ import {
   fetchAthleteGoals,
   fetchAthleteOnboardingSummary,
   fetchAthleteWeeklySummary,
-  createWeeklyReport,
+  createWeeklySummary,
   fetchWeeklyJobAndSummary,
   fetchWeeklyJobs,
-  regenerateWeeklyReport,
+  regenerateWeeklySummary,
   fetchAthleteProfileFields,
   fetchAthletes,
   fetchCurrentAppUser,
@@ -382,8 +382,8 @@ describe("api client", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const body = { weekStart: "2026-10-19", timeZone: "Europe/Helsinki", locale: "fi" as const };
-    await createWeeklyReport("test-token", athleteId, body);
-    await regenerateWeeklyReport("test-token", athleteId, body);
+    await createWeeklySummary("test-token", athleteId, body);
+    await regenerateWeeklySummary("test-token", athleteId, body);
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
       `http://api.test/api/athletes/${athleteId}/summaries/weekly`,

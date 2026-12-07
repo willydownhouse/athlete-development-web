@@ -327,7 +327,7 @@ export async function fetchWeeklyJobAndSummary(
   );
 }
 
-export async function createWeeklyReport(
+export async function createWeeklySummary(
   token: string,
   athleteId: string,
   body: { weekStart: string; timeZone: string; locale: AppLocale },
@@ -342,7 +342,7 @@ export async function createWeeklyReport(
   );
 }
 
-export async function regenerateWeeklyReport(
+export async function regenerateWeeklySummary(
   token: string,
   athleteId: string,
   body: { weekStart: string; timeZone: string; locale: AppLocale },
