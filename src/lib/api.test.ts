@@ -16,6 +16,8 @@ import {
   fetchAthleteOnboardingSummary,
   fetchAthleteWeeklySummary,
   createWeeklySummary,
+  fetchAthleteSummarySettings,
+  updateAthleteSummarySettings,
   fetchWeeklyJobAndSummary,
   fetchWeeklyJobs,
   regenerateWeeklySummary,
@@ -362,6 +364,40 @@ describe("api client", () => {
       `http://api.test/api/athletes/${athleteId}/summaries/weekly/2026-10-19`,
     );
     expect(read).toEqual(payload);
+  });
+
+  it("reads and updates athlete summary settings", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const athleteId = "22222222-2222-4222-8222-222222222222";
+    const settings = {
+      summariesEnabled: true,
+      timeZone: "Europe/Helsinki",
+      summaryLocale: "fi" as const,
+      summaryTier: "premium" as const,
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => settings,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => settings,
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchAthleteSummarySettings("test-token", athleteId);
+    await updateAthleteSummarySettings("test-token", athleteId, settings);
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `http://api.test/api/athletes/${athleteId}/summary-settings`,
+    );
+    const update = fetchMock.mock.calls[1]?.[1] as RequestInit;
+    expect(update.method).toBe("PATCH");
+    expect(JSON.parse(String(update.body))).toEqual(settings);
+    expect(JSON.parse(String(update.body))).not.toHaveProperty("summaryUsageUserId");
   });
 
   it("creates and regenerates a weekly report", async () => {

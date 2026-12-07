@@ -73,6 +73,10 @@ export function athleteProfileHref(athleteId: string): string {
   return `/athlete/${encodeURIComponent(athleteId)}/profile`;
 }
 
+export function athleteSummarySettingsHref(athleteId: string): string {
+  return `/athlete/${encodeURIComponent(athleteId)}/summary-settings`;
+}
+
 export function athleteReportsHref(
   athleteId: string,
   range?: { from: string; to: string },
@@ -251,6 +255,10 @@ export function appShellMobileTitle(
 
   if (/^\/athlete\/[^/]+\/profile\/?$/.test(pathname)) {
     return messages.nav.profile;
+  }
+
+  if (/^\/athlete\/[^/]+\/summary-settings\/?$/.test(pathname)) {
+    return messages.summarySettings.title;
   }
 
   const weeklyReportWeek = weeklyReportWeekStart(pathname);

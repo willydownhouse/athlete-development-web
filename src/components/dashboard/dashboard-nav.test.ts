@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   athleteEventIdFromPath,
   athleteReportsHref,
+  athleteSummarySettingsHref,
   athleteWeeklyReportHref,
   onboardingInterviewHref,
   activeSidebarAthleteId,
@@ -196,6 +197,14 @@ describe("history nav", () => {
 describe("access nav", () => {
   it("uses Access as the mobile title", () => {
     expect(appShellMobileTitle("/athlete/ath-1/access")).toBe(ACCESS_NAV_LABEL);
+  });
+});
+
+describe("summary settings nav", () => {
+  it("uses Weekly summaries as the mobile title", () => {
+    expect(athleteSummarySettingsHref("ath-1")).toBe("/athlete/ath-1/summary-settings");
+    expect(appShellMobileTitle("/athlete/ath-1/summary-settings")).toBe("Weekly summaries");
+    expect(appShellMobileTitle("/athlete/ath-1/summary-settings", "fi")).toBe("Viikkoyhteenvedot");
   });
 });
 
