@@ -51,6 +51,7 @@ export const fi = {
     history: "Historia",
     access: "Käyttöoikeudet",
     profile: "Profiili",
+    settings: "Asetukset",
     addAthlete: "Lisää urheilija",
     calendar: "Kalenteri",
     stats: "Tilastot",
@@ -511,6 +512,11 @@ export const fi = {
     chooseDateRange: "Valitse alku- ja loppupäivä",
     chooseItemsToShow: "Valitse näytettävät kohteet",
     measureNotAvailable: (label: string) => `${label} ei ole saatavilla`,
+  },
+  settings: {
+    pageHint: "Valinnat siihen, miten tämä urheilijaprofiili toimii.",
+    accessHint: "Henkilöt, jotka voivat avata tämän urheilijan.",
+    summariesHint: "Aikavyöhyke, kieli ja taso.",
   },
   summarySettings: {
     title: "Viikkoyhteenvedot",

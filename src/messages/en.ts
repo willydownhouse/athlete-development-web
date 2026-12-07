@@ -49,6 +49,7 @@ export const en = {
     history: "History",
     access: "Access",
     profile: "Profile",
+    settings: "Settings",
     addAthlete: "Add athlete",
     calendar: "Calendar",
     stats: "Stats",
@@ -500,6 +501,11 @@ export const en = {
     chooseDateRange: "Choose a from date and a to date",
     chooseItemsToShow: "Choose items to show",
     measureNotAvailable: (label: string) => `${label} is not available`,
+  },
+  settings: {
+    pageHint: "Choices for how this athlete profile works.",
+    accessHint: "People who can open this athlete.",
+    summariesHint: "Time zone, language, and level.",
   },
   summarySettings: {
     title: "Weekly summaries",

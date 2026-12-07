@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { HOCKEY_SPORT_SLUG } from "@/lib/constants";
+import { canGenerateWeeklyReport } from "@/lib/date-of-birth";
 import { loadAthleteAvatarUrl } from "@/lib/load-athlete-avatar-url";
 import { loadDashboardEventsBundle } from "@/lib/dashboard-event-data";
 import { getRequestLocale } from "@/lib/locale-server";
@@ -13,6 +14,7 @@ import {
   athleteCalendarHref,
   athleteEventsHref,
   athleteProfileHref,
+  athleteSettingsHref,
   athleteStatsHref,
 } from "./dashboard-nav";
 import { DashboardAthletePhoto } from "./dashboard-athlete-photo";
@@ -94,6 +96,14 @@ export async function DashboardAthleteContent({
         statsHref={statsHref}
         historyHref={athleteEventsHref(selectedAthlete.id)}
         profileHref={athleteProfileHref(selectedAthlete.id)}
+        settingsHref={
+          canGenerateWeeklyReport(
+            selectedAthlete.relationshipToAthlete,
+            selectedAthlete.dateOfBirth,
+          )
+            ? athleteSettingsHref(selectedAthlete.id)
+            : undefined
+        }
         photo={
           <DashboardAthletePhoto
             athleteName={selectedAthlete.name}

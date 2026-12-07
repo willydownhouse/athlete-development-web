@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import {
   completeAthleteMediaUploadAction,
@@ -25,7 +25,6 @@ type AthleteProfilePhotoProps = {
   athleteName: string;
   initials: string;
   initialMedia: AthleteMediaItem | null;
-  mobileLeading?: ReactNode;
 };
 
 function profilePhotoErrorMessage(
@@ -48,7 +47,6 @@ export function AthleteProfilePhoto({
   athleteName,
   initials,
   initialMedia,
-  mobileLeading,
 }: AthleteProfilePhotoProps) {
   const messages = getMessages(useAppLocale());
   const inputRef = useRef<HTMLInputElement>(null);
@@ -287,37 +285,38 @@ export function AthleteProfilePhoto({
     setRemoving(false);
   }
 
+  function photoActions() {
+    return (
+      <EventActionMenu
+        aria-label={messages.profile.photoActions}
+        items={[
+          {
+            label: busy
+              ? messages.common.processing
+              : readyContentUrl
+                ? messages.profile.changePhoto
+                : messages.profile.addPhoto,
+            onClick: () => inputRef.current?.click(),
+            disabled: !canChange,
+          },
+          {
+            label: removing ? messages.profile.removingPhoto : messages.profile.removePhoto,
+            onClick: () => {
+              void handleRemove();
+            },
+            disabled: !canRemove || removing,
+            destructive: true,
+            separatorBefore: true,
+          },
+        ]}
+      />
+    );
+  }
+
   return (
     <>
-      <div
-        className={`col-start-1 row-start-1 mb-3 flex items-center gap-3 lg:absolute lg:top-4 lg:right-5 lg:z-10 lg:mb-0 lg:justify-end ${
-          mobileLeading ? "justify-between" : "justify-end"
-        }`}
-      >
-        {mobileLeading ? <div className="min-w-0 lg:hidden">{mobileLeading}</div> : null}
-        <EventActionMenu
-          aria-label={messages.profile.photoActions}
-          items={[
-            {
-              label: busy
-                ? messages.common.processing
-                : readyContentUrl
-                  ? messages.profile.changePhoto
-                  : messages.profile.addPhoto,
-              onClick: () => inputRef.current?.click(),
-              disabled: !canChange,
-            },
-            {
-              label: removing ? messages.profile.removingPhoto : messages.profile.removePhoto,
-              onClick: () => {
-                void handleRemove();
-              },
-              disabled: !canRemove || removing,
-              destructive: true,
-              separatorBefore: true,
-            },
-          ]}
-        />
+      <div className="col-start-1 row-start-1 mb-3 hidden items-center justify-end gap-3 lg:absolute lg:top-4 lg:right-5 lg:z-10 lg:mb-0 lg:flex">
+        {photoActions()}
       </div>
       <div className="col-start-1 row-start-2 w-full px-4 pt-5 sm:px-5 lg:w-56 lg:shrink-0 lg:p-0">
         <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-lg bg-[#2a2f38] text-2xl font-semibold text-white">
@@ -332,6 +331,7 @@ export function AthleteProfilePhoto({
           ) : (
             initials
           )}
+          <div className="absolute top-3 right-3 z-10 lg:hidden">{photoActions()}</div>
           {busy ? (
             <div
               className="absolute inset-0 flex items-center justify-center bg-black/40"

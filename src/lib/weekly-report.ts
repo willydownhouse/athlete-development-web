@@ -1,6 +1,5 @@
 import { getISOWeek } from "date-fns";
 
-import { intlDateLocale } from "@/lib/date-fns-locale";
 import { type AppLocale } from "@/lib/locale";
 import { getZonedDateString, getZonedWeekRange } from "@/lib/time-zone";
 import type { WeeklyReportJob } from "@/lib/types";
@@ -75,6 +74,65 @@ export function isoWeekFromMonday(monday: string): number | null {
   return getISOWeek(new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 }
 
+const ENGLISH_SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sept",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const RANGE_SEPARATOR = "\u2009\u2013\u2009";
+
+function utcDateParts(date: Date) {
+  return {
+    day: date.getUTCDate(),
+    month: date.getUTCMonth(),
+    year: date.getUTCFullYear(),
+  };
+}
+
+function formatEnglishPeriodRange(start: Date, end: Date): string {
+  const from = utcDateParts(start);
+  const to = utcDateParts(end);
+  const fromMonth = ENGLISH_SHORT_MONTHS[from.month];
+  const toMonth = ENGLISH_SHORT_MONTHS[to.month];
+
+  if (from.year === to.year && from.month === to.month) {
+    return `${from.day}${RANGE_SEPARATOR}${to.day} ${toMonth} ${to.year}`;
+  }
+
+  if (from.year === to.year) {
+    return `${from.day} ${fromMonth}${RANGE_SEPARATOR}${to.day} ${toMonth} ${to.year}`;
+  }
+
+  return `${from.day} ${fromMonth} ${from.year}${RANGE_SEPARATOR}${to.day} ${toMonth} ${to.year}`;
+}
+
+function formatFinnishPeriodRange(start: Date, end: Date): string {
+  const from = utcDateParts(start);
+  const to = utcDateParts(end);
+  const fromMonth = from.month + 1;
+  const toMonth = to.month + 1;
+
+  if (from.year === to.year && from.month === to.month) {
+    return `${from.day}.\u2013${to.day}.${toMonth}.${to.year}`;
+  }
+
+  if (from.year === to.year) {
+    return `${from.day}.${fromMonth}.\u2013${to.day}.${toMonth}.${to.year}`;
+  }
+
+  return `${from.day}.${fromMonth}.${from.year}\u2013${to.day}.${toMonth}.${to.year}`;
+}
+
 export function formatWeeklyPeriodRange(
   periodStart: string,
   periodEnd: string,
@@ -86,12 +144,9 @@ export function formatWeeklyPeriodRange(
     return `${periodStart} – ${periodEnd}`;
   }
 
-  return new Intl.DateTimeFormat(intlDateLocale(locale), {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).formatRange(start, end);
+  return locale === "fi"
+    ? formatFinnishPeriodRange(start, end)
+    : formatEnglishPeriodRange(start, end);
 }
 
 export function defaultWeeklyJobListRange(timeZone: string, now = new Date()): WeeklyJobListRange {

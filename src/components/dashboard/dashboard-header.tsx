@@ -15,6 +15,7 @@ type DashboardHeaderProps = {
   statsHref?: string;
   historyHref?: string;
   profileHref?: string;
+  settingsHref?: string;
 };
 
 export async function DashboardHeader({
@@ -25,11 +26,18 @@ export async function DashboardHeader({
   statsHref,
   historyHref,
   profileHref,
+  settingsHref,
 }: DashboardHeaderProps) {
   const messages = getMessages(await getRequestLocale());
   const ageGroup = selectedAthlete ? ageGroupFromDateOfBirth(selectedAthlete.dateOfBirth) : null;
   const showMetaRow =
-    ageGroup || eventsMeta || calendarHref || statsHref || historyHref || profileHref;
+    ageGroup ||
+    eventsMeta ||
+    calendarHref ||
+    statsHref ||
+    historyHref ||
+    profileHref ||
+    settingsHref;
 
   return (
     <header>
@@ -53,7 +61,7 @@ export async function DashboardHeader({
                 ) : null}
                 {eventsMeta}
               </div>
-              {calendarHref || statsHref || historyHref || profileHref ? (
+              {calendarHref || statsHref || historyHref || profileHref || settingsHref ? (
                 <nav className="hidden shrink-0 items-center gap-3 lg:flex">
                   {statsHref ? (
                     <Link
@@ -85,6 +93,14 @@ export async function DashboardHeader({
                       className="font-medium text-zinc-300 transition hover:text-white"
                     >
                       {messages.nav.profile}
+                    </Link>
+                  ) : null}
+                  {settingsHref ? (
+                    <Link
+                      href={settingsHref}
+                      className="font-medium text-zinc-300 transition hover:text-white"
+                    >
+                      {messages.nav.settings}
                     </Link>
                   ) : null}
                 </nav>

@@ -6,8 +6,13 @@ import { athleteSectionNavHrefs, type AthleteSectionNavPage } from "./dashboard-
 type AthleteSectionBottomNavProps = {
   athlete: Athlete;
   current: AthleteSectionNavPage;
+  showSettings?: boolean;
 };
 
-export function AthleteSectionBottomNav({ athlete, current }: AthleteSectionBottomNavProps) {
-  return <DashboardBottomNav {...athleteSectionNavHrefs(athlete, current)} />;
+export function AthleteSectionBottomNav({
+  athlete,
+  current,
+  showSettings = false,
+}: AthleteSectionBottomNavProps) {
+  return <DashboardBottomNav {...athleteSectionNavHrefs(athlete, current, { showSettings })} />;
 }
