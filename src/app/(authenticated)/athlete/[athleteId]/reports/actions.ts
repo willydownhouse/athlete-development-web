@@ -7,7 +7,7 @@ import {
   athleteReportsHref,
   athleteWeeklyReportHref,
 } from "@/components/dashboard/dashboard-nav";
-import { createWeeklyReport, regenerateWeeklyReport } from "@/lib/api";
+import { createWeeklySummary, regenerateWeeklySummary } from "@/lib/api";
 import { getActionMessages, passthroughOrGeneric } from "@/lib/action-messages";
 import { getAuthBearerToken } from "@/lib/auth-token";
 import { getRequestLocale } from "@/lib/locale-server";
@@ -66,9 +66,9 @@ export async function writeWeeklyReportAction(
   try {
     const body = { weekStart, timeZone, locale };
     if (mode === "regenerate") {
-      await regenerateWeeklyReport(token, athleteId, body);
+      await regenerateWeeklySummary(token, athleteId, body);
     } else {
-      await createWeeklyReport(token, athleteId, body);
+      await createWeeklySummary(token, athleteId, body);
     }
 
     revalidatePath(athleteWeeklyReportHref(athleteId, weekStart));

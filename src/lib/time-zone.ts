@@ -258,6 +258,9 @@ export function getSystemTimeZone(): string {
   return normalizeTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
+/** Finland uses a single time zone. Weekly summaries offer this zone for now. */
+export const FINLAND_TIME_ZONE = "Europe/Helsinki";
+
 export function zonedDateTimeToUtcIso(
   eventDate: string,
   eventTime: string,

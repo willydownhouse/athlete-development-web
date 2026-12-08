@@ -1,3 +1,5 @@
+import type { AppLocale } from "@/lib/locale";
+
 export type UserRole = "user" | "maintainer" | "admin";
 
 export type MonthlyUsage = {
@@ -9,6 +11,15 @@ export type MonthlyUsage = {
 };
 
 export type AthleteAccessRole = "parent" | "athlete";
+
+export type AthleteSummaryTier = "standard" | "premium";
+
+export type AthleteSummarySettings = {
+  summariesEnabled: boolean;
+  timeZone: string | null;
+  summaryLocale: AppLocale | null;
+  summaryTier: AthleteSummaryTier;
+};
 
 export type Athlete = {
   id: string;

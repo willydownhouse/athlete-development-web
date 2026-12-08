@@ -96,9 +96,19 @@ describe("weekly job list range", () => {
 
   it("formats an exclusive Monday end as an inclusive range", () => {
     expect(formatWeeklyPeriodRange("2026-10-19", "2026-10-26", "en")).toBe(
-      "19\u2009–\u200925 Oct 2026",
+      "19\u2009\u2013\u200925 Oct 2026",
     );
-    expect(formatWeeklyPeriodRange("2026-10-19", "2026-10-26", "fi")).toBe("19.–25.10.2026");
+    expect(formatWeeklyPeriodRange("2026-10-19", "2026-10-26", "fi")).toBe("19.\u201325.10.2026");
+    expect(formatWeeklyPeriodRange("2026-10-26", "2026-11-02", "en")).toBe(
+      "26 Oct\u2009\u2013\u20091 Nov 2026",
+    );
+    expect(formatWeeklyPeriodRange("2026-10-26", "2026-11-02", "fi")).toBe("26.10.\u20131.11.2026");
+    expect(formatWeeklyPeriodRange("2026-12-28", "2027-01-04", "en")).toBe(
+      "28 Dec 2026\u2009\u2013\u20093 Jan 2027",
+    );
+    expect(formatWeeklyPeriodRange("2026-12-28", "2027-01-04", "fi")).toBe(
+      "28.12.2026\u20133.1.2027",
+    );
   });
 
   it("reads the ISO week from a Monday date", () => {

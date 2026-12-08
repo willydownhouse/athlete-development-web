@@ -73,6 +73,14 @@ export function athleteProfileHref(athleteId: string): string {
   return `/athlete/${encodeURIComponent(athleteId)}/profile`;
 }
 
+export function athleteSettingsHref(athleteId: string): string {
+  return `/athlete/${encodeURIComponent(athleteId)}/settings`;
+}
+
+export function athleteSummarySettingsHref(athleteId: string): string {
+  return `/athlete/${encodeURIComponent(athleteId)}/summary-settings`;
+}
+
 export function athleteReportsHref(
   athleteId: string,
   range?: { from: string; to: string },
@@ -98,7 +106,8 @@ export function onboardingInterviewHref(athleteId: string): string {
   return `${CHAT_HREF}?${params.toString()}`;
 }
 
-export type AthleteSectionNavPage = "calendar" | "stats" | "history" | "profile" | "access";
+export type AthleteSectionNavPage =
+  "calendar" | "stats" | "history" | "profile" | "access" | "settings";
 
 type AthleteSectionNavAthlete = {
   id: string;
@@ -108,9 +117,11 @@ type AthleteSectionNavAthlete = {
 export function athleteSectionNavHrefs(
   athlete: AthleteSectionNavAthlete,
   current: AthleteSectionNavPage,
+  options?: { showSettings?: boolean },
 ) {
+  const showSettings = options?.showSettings === true;
   const statsHref =
-    current === "stats" || athlete.focusSport.slug !== HOCKEY_SPORT_SLUG
+    showSettings || current === "stats" || athlete.focusSport.slug !== HOCKEY_SPORT_SLUG
       ? undefined
       : athleteStatsHref(athlete.id);
 
@@ -119,8 +130,8 @@ export function athleteSectionNavHrefs(
     statsHref,
     calendarHref: current === "calendar" ? undefined : athleteCalendarHref(athlete.id),
     historyHref: current === "history" ? undefined : athleteEventsHref(athlete.id),
-    profileHref:
-      current === "profile" || current === "access" ? undefined : athleteProfileHref(athlete.id),
+    profileHref: current === "profile" ? undefined : athleteProfileHref(athlete.id),
+    settingsHref: showSettings ? athleteSettingsHref(athlete.id) : undefined,
   };
 }
 
@@ -251,6 +262,14 @@ export function appShellMobileTitle(
 
   if (/^\/athlete\/[^/]+\/profile\/?$/.test(pathname)) {
     return messages.nav.profile;
+  }
+
+  if (/^\/athlete\/[^/]+\/settings\/?$/.test(pathname)) {
+    return messages.nav.settings;
+  }
+
+  if (/^\/athlete\/[^/]+\/summary-settings\/?$/.test(pathname)) {
+    return messages.summarySettings.title;
   }
 
   const weeklyReportWeek = weeklyReportWeekStart(pathname);

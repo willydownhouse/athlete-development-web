@@ -3,8 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
-import { BackLink } from "@/components/dashboard/back-link";
-import { athleteProfileHref, dashboardHref } from "@/components/dashboard/dashboard-nav";
+import { athleteProfileHref } from "@/components/dashboard/dashboard-nav";
 import { WeeklyJobsSection } from "@/components/reports/weekly-jobs-section";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { getRequestLocale } from "@/lib/locale-server";
@@ -39,15 +38,12 @@ export default async function AthleteReportsPage({
   return (
     <>
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            href={athleteProfileHref(selectedAthlete.id)}
-            className="inline-flex items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200"
-          >
-            {messages.nav.profile}
-          </Link>
-          <BackLink desktopOnly fallbackHref={dashboardHref(selectedAthlete.id)} />
-        </div>
+        <Link
+          href={athleteProfileHref(selectedAthlete.id)}
+          className="inline-flex items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200"
+        >
+          {messages.nav.profile}
+        </Link>
 
         <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">
           {messages.nav.reports}

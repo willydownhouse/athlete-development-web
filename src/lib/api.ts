@@ -10,6 +10,8 @@ import type {
   AthleteInvitationInboxResponse,
   AthleteListResponse,
   AthleteOnboardingSummary,
+  AthleteSummarySettings,
+  AthleteSummaryTier,
   AthleteWeeklySummary,
   WeeklyJobAndSummary,
   WeeklyReportJob,
@@ -316,6 +318,36 @@ export async function fetchWeeklyJobs(
   return result.jobs;
 }
 
+export async function fetchAthleteSummarySettings(
+  token: string,
+  athleteId: string,
+): Promise<AthleteSummarySettings> {
+  return apiFetch<AthleteSummarySettings>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summary-settings`,
+  );
+}
+
+export async function updateAthleteSummarySettings(
+  token: string,
+  athleteId: string,
+  body: {
+    summariesEnabled?: boolean;
+    timeZone?: string | null;
+    summaryLocale?: AppLocale | null;
+    summaryTier?: AthleteSummaryTier;
+  },
+): Promise<AthleteSummarySettings> {
+  return apiFetch<AthleteSummarySettings>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summary-settings`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    },
+  );
+}
+
 export async function fetchWeeklyJobAndSummary(
   token: string,
   athleteId: string,
@@ -327,7 +359,7 @@ export async function fetchWeeklyJobAndSummary(
   );
 }
 
-export async function createWeeklyReport(
+export async function createWeeklySummary(
   token: string,
   athleteId: string,
   body: { weekStart: string; timeZone: string; locale: AppLocale },
@@ -342,7 +374,7 @@ export async function createWeeklyReport(
   );
 }
 
-export async function regenerateWeeklyReport(
+export async function regenerateWeeklySummary(
   token: string,
   athleteId: string,
   body: { weekStart: string; timeZone: string; locale: AppLocale },

@@ -2,13 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { athleteInitials } from "@/components/dashboard/athlete-meta";
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import { BackLink } from "@/components/dashboard/back-link";
 import {
-  athleteAccessHref,
   athleteCalendarHref,
   athleteEventsHref,
+  athleteSettingsHref,
   athleteStatsHref,
   dashboardHref,
 } from "@/components/dashboard/dashboard-nav";
@@ -22,10 +21,9 @@ import {
 import { AthleteProfilePhoto } from "@/components/profile/athlete-profile-photo";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { fetchAthleteGoals, fetchAthleteProfileFields } from "@/lib/api";
-import { isParentRelationship } from "@/lib/athlete-access-display";
 import { getAuthBearerToken } from "@/lib/auth-token";
 import { HOCKEY_SPORT_SLUG } from "@/lib/constants";
-import { dateOnlyInputValue } from "@/lib/date-of-birth";
+import { canGenerateWeeklyReport, dateOnlyInputValue } from "@/lib/date-of-birth";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getMessages } from "@/lib/messages";
 import { loadAthleteProfileMedia } from "@/lib/load-athlete-profile-media";
@@ -58,8 +56,10 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
   const messages = getMessages(locale);
 
   const dateOfBirth = dateOnlyInputValue(selectedAthlete.dateOfBirth);
-  const showAccess = isParentRelationship(selectedAthlete.relationshipToAthlete);
-  const accessHref = showAccess ? athleteAccessHref(selectedAthlete.id) : undefined;
+  const showSettings = canGenerateWeeklyReport(
+    selectedAthlete.relationshipToAthlete,
+    selectedAthlete.dateOfBirth,
+  );
   const statsHref =
     selectedAthlete.focusSport.slug === HOCKEY_SPORT_SLUG
       ? athleteStatsHref(selectedAthlete.id)
@@ -97,12 +97,12 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
             >
               {messages.nav.history}
             </Link>
-            {accessHref ? (
+            {showSettings ? (
               <Link
-                href={accessHref}
+                href={athleteSettingsHref(selectedAthlete.id)}
                 className="text-sm font-medium text-zinc-300 transition hover:text-white"
               >
-                {messages.nav.access}
+                {messages.nav.settings}
               </Link>
             ) : null}
           </nav>
@@ -116,18 +116,7 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
           <AthleteProfilePhoto
             athleteId={selectedAthlete.id}
             athleteName={selectedAthlete.name}
-            initials={athleteInitials(selectedAthlete.name)}
             initialMedia={profileMedia}
-            mobileLeading={
-              accessHref ? (
-                <Link
-                  href={accessHref}
-                  className="text-sm font-medium text-zinc-300 transition hover:text-white"
-                >
-                  {messages.nav.access}
-                </Link>
-              ) : null
-            }
           />
 
           <div className="col-start-1 row-start-3 mt-6 min-w-0 flex-1 px-4 pb-5 sm:px-5 lg:mt-0 lg:p-0 lg:pr-12">
@@ -154,7 +143,11 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
           dateOfBirth={selectedAthlete.dateOfBirth}
         />
       </div>
-      <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
+      <AthleteSectionBottomNav
+        athlete={selectedAthlete}
+        current="profile"
+        showSettings={showSettings}
+      />
     </>
   );
 }

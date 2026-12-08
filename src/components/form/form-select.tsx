@@ -232,27 +232,7 @@ export function FormSelect({
   return (
     <>
       <span className="relative block">
-        {name ? (
-          <select
-            name={name}
-            value={currentValue}
-            required={required}
-            onChange={handleNativeSelectChange}
-            onInvalid={() => {
-              triggerRef.current?.focus();
-            }}
-            tabIndex={-1}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
-          >
-            <option value="">{placeholder}</option>
-            {allOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        ) : null}
+        {/* First labelable control, so a parent label opens this menu instead of the native select. */}
         <button
           ref={triggerRef}
           type="button"
@@ -283,6 +263,27 @@ export function FormSelect({
           <span className={selectedOption ? "text-white" : "text-zinc-500"}>{displayLabel}</span>
           <ChevronIcon open={open} />
         </button>
+        {name ? (
+          <select
+            name={name}
+            value={currentValue}
+            required={required}
+            onChange={handleNativeSelectChange}
+            onInvalid={() => {
+              triggerRef.current?.focus();
+            }}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="pointer-events-none sr-only"
+          >
+            <option value="">{placeholder}</option>
+            {allOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        ) : null}
       </span>
       {menu}
     </>
