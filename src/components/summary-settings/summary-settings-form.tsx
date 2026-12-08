@@ -69,7 +69,6 @@ function SummarySettingsFields({
   formAction: (payload: FormData) => void;
 }) {
   const messages = getMessages(useAppLocale()).summarySettings;
-  const [enabled, setEnabled] = useState(settings.summariesEnabled);
   const [timeZone, setTimeZone] = useState(initialTimeZone);
   const [summaryLocale, setSummaryLocale] = useState<AppLocale | "">(settings.summaryLocale ?? "");
   const [summaryTier, setSummaryTier] = useState<AthleteSummaryTier>(settings.summaryTier);
@@ -93,31 +92,41 @@ function SummarySettingsFields({
   return (
     <form action={formAction} className="space-y-5">
       <input type="hidden" name="athleteId" value={athleteId} />
-      <input type="hidden" name="summariesEnabled" value={enabled ? "true" : "false"} />
+      <input
+        type="hidden"
+        name="summariesEnabled"
+        value={settings.summariesEnabled ? "true" : "false"}
+      />
       <input type="hidden" name="summaryTier" value={summaryTier} />
 
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-white">{messages.enabled}</p>
-          <p className="mt-1 text-sm text-zinc-400">{messages.enabledHint}</p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={enabled}
-          aria-label={messages.enabled}
-          onClick={() => setEnabled((current) => !current)}
-          className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 rounded-full transition ${
-            enabled ? "bg-[#b7d7ec]" : "bg-white/15"
-          }`}
-        >
-          <span
-            className={`absolute top-0.5 size-5 rounded-full transition ${
-              enabled ? "left-5 bg-[#1a2430]" : "left-0.5 bg-white"
+      {/*
+        Restore when automatic weekly summaries are in use.
+        const [enabled, setEnabled] = useState(settings.summariesEnabled);
+        Point the summariesEnabled input at enabled.
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-white">{messages.enabled}</p>
+            <p className="mt-1 text-sm text-zinc-400">{messages.enabledHint}</p>
+            <p className="mt-1 text-sm text-zinc-400">{messages.createdHint}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={enabled}
+            aria-label={messages.enabled}
+            onClick={() => setEnabled((current) => !current)}
+            className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 rounded-full transition ${
+              enabled ? "bg-[#b7d7ec]" : "bg-white/15"
             }`}
-          />
-        </button>
-      </div>
+          >
+            <span
+              className={`absolute top-0.5 size-5 rounded-full transition ${
+                enabled ? "left-5 bg-[#1a2430]" : "left-0.5 bg-white"
+              }`}
+            />
+          </button>
+        </div>
+      */}
 
       <label className="flex flex-col gap-1 text-sm">
         <span className="font-medium text-zinc-300">{messages.timeZone}</span>

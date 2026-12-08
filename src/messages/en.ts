@@ -512,7 +512,10 @@ export const en = {
     pageHint:
       "Choose the language and level used when a weekly summary is written for this athlete.",
     enabled: "Weekly summaries",
-    enabledHint: "Turn this on when weekly summaries should be written for this athlete.",
+    enabledHint:
+      "Turn this on when weekly summaries should be written for this athlete automatically.",
+    createdHint:
+      "Weekly summaries are created between Monday and Tuesday night, so the previous week's events are best logged by Monday evening.",
     timeZone: "Time zone",
     timeZoneHint: "Weeks start and end in Finland.",
     finland: "Finland (Europe/Helsinki)",
@@ -523,7 +526,7 @@ export const en = {
     chooseLanguage: "Choose a language",
     tier: "Level",
     standard: "Standard",
-    standardHint: "Your weekly summary from everyday AI model.",
+    standardHint: "Your weekly summary from standard AI model.",
     premium: "Premium",
     premiumHint: "Your weekly summary from premium AI model.",
     save: "Save",

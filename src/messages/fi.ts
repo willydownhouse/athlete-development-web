@@ -522,7 +522,10 @@ export const fi = {
     title: "Viikkoyhteenvedot",
     pageHint: "Valitse kieli ja taso, joilla urheilijan viikkoyhteenveto kirjoitetaan.",
     enabled: "Viikkoyhteenvedot",
-    enabledHint: "Laita tämä päälle, kun urheilijalle kirjoitetaan viikkoyhteenvedot.",
+    enabledHint:
+      "Laita tämä päälle, kun urheilijalle kirjoitetaan viikkoyhteenvedot automaattisesti.",
+    createdHint:
+      "Viikkoyhteenvedot luodaan maanantain ja tiistaiyön välillä, joten edellisen viikon tapahtumat kannattaa kirjata maanantai-iltaan mennessä.",
     timeZone: "Aikavyöhyke",
     timeZoneHint: "Viikot alkavat ja päättyvät Suomen ajassa.",
     finland: "Suomi (Europe/Helsinki)",
@@ -533,9 +536,9 @@ export const fi = {
     chooseLanguage: "Valitse kieli",
     tier: "Taso",
     standard: "Standard",
-    standardHint: "Viikkoyhteenvetosi jokapäiväisestä tekoälymallista.",
+    standardHint: "Yhteenveto luodaan perusmallilla.",
     premium: "Premium",
-    premiumHint: "Viikkoyhteenvetosi premium-tekoälymallista.",
+    premiumHint: "Yhteenveto luodaan premium-mallilla.",
     save: "Tallenna",
     saving: "Tallennetaan…",
     saved: "Yhteenvetoasetukset tallennettu.",
