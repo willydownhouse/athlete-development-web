@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 
 import { useAppLocale } from "@/lib/locale-context";
@@ -18,6 +26,8 @@ type EventActionMenuProps = {
   items: EventActionMenuItem[];
   onTriggerClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   "aria-label"?: string;
+  triggerClassName?: string;
+  children?: ReactNode;
 };
 
 function MoreIcon() {
@@ -34,6 +44,8 @@ export function EventActionMenu({
   items,
   onTriggerClick,
   "aria-label": ariaLabel,
+  triggerClassName,
+  children,
 }: EventActionMenuProps) {
   const locale = useAppLocale();
   const resolvedAriaLabel = ariaLabel ?? getMessages(locale).events.eventActions;
@@ -41,6 +53,7 @@ export function EventActionMenu({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const [menuStyle, setMenuStyle] = useState<{ top: number; left: number; minWidth: number }>({
     top: 0,
     left: 0,
@@ -60,12 +73,22 @@ export function EventActionMenu({
 
       const rect = trigger.getBoundingClientRect();
       const menuWidth = 160;
-      const left = Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8);
-      const top = rect.bottom + 6;
+      const menuHeight = menuRef.current?.offsetHeight ?? 112;
+      let top = rect.bottom + 6;
+      let left = rect.right - menuWidth;
+
+      if (anchor) {
+        top = anchor.y + 8;
+        left = anchor.x;
+
+        if (top + menuHeight > window.innerHeight - 8) {
+          top = anchor.y - menuHeight - 8;
+        }
+      }
 
       setMenuStyle({
         top: Math.max(8, top),
-        left: Math.max(8, left),
+        left: Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8)),
         minWidth: menuWidth,
       });
     }
@@ -78,7 +101,7 @@ export function EventActionMenu({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [open]);
+  }, [anchor, open]);
 
   useEffect(() => {
     if (!open) {
@@ -112,6 +135,18 @@ export function EventActionMenu({
 
   const handleTriggerClick = (event: MouseEvent<HTMLButtonElement>) => {
     onTriggerClick?.(event);
+
+    if (children) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const fromPointer = event.detail > 0;
+
+      setAnchor(
+        fromPointer
+          ? { x: event.clientX, y: event.clientY }
+          : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+      );
+    }
+
     setOpen((current) => !current);
   };
 
@@ -174,9 +209,13 @@ export function EventActionMenu({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={handleTriggerClick}
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#252b36] text-zinc-300 transition hover:bg-[#2f3642] hover:text-white"
+        className={
+          children
+            ? triggerClassName
+            : "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#252b36] text-zinc-300 transition hover:bg-[#2f3642] hover:text-white"
+        }
       >
-        <MoreIcon />
+        {children ?? <MoreIcon />}
       </button>
       {menu}
     </>

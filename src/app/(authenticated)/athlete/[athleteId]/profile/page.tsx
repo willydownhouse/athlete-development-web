@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { athleteInitials } from "@/components/dashboard/athlete-meta";
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import { BackLink } from "@/components/dashboard/back-link";
 import {
@@ -117,7 +116,6 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
           <AthleteProfilePhoto
             athleteId={selectedAthlete.id}
             athleteName={selectedAthlete.name}
-            initials={athleteInitials(selectedAthlete.name)}
             initialMedia={profileMedia}
           />
 
