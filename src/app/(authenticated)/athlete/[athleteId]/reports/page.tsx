@@ -4,16 +4,16 @@ import { Suspense } from "react";
 
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import { athleteProfileHref } from "@/components/dashboard/dashboard-nav";
-import { WeeklyJobsSection } from "@/components/reports/weekly-jobs-section";
+import { MonthlyJobsSection } from "@/components/reports/monthly-jobs-section";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getMessages } from "@/lib/messages";
+import { resolveReportsMonth } from "@/lib/monthly-report";
 import { getRequestTimeZone } from "@/lib/time-zone-server";
-import { formatWeeklyPeriodRange, resolveWeeklyJobListRange } from "@/lib/weekly-report";
 
 type AthleteReportsPageProps = {
   params: Promise<{ athleteId: string }>;
-  searchParams: Promise<{ from?: string; to?: string }>;
+  searchParams: Promise<{ month?: string }>;
 };
 
 export default async function AthleteReportsPage({
@@ -32,7 +32,7 @@ export default async function AthleteReportsPage({
     redirect("/dashboard");
   }
 
-  const range = resolveWeeklyJobListRange(query, timeZone);
+  const month = resolveReportsMonth(query, timeZone);
   const messages = getMessages(locale);
 
   return (
@@ -48,19 +48,14 @@ export default async function AthleteReportsPage({
         <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">
           {messages.nav.reports}
         </h1>
-        <p className="mt-4 text-sm text-zinc-400 lg:mt-2">
-          {formatWeeklyPeriodRange(range.from, range.to, locale)}
-        </p>
 
-        <div className="mt-6">
-          <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-[#171b22]" />}>
-            <WeeklyJobsSection
-              athleteId={selectedAthlete.id}
-              timeZone={timeZone}
-              range={{ from: range.from, to: range.to }}
-            />
-          </Suspense>
-        </div>
+        <Suspense fallback={<div className="mt-4 h-40 animate-pulse rounded-2xl bg-[#171b22]" />}>
+          <MonthlyJobsSection
+            athleteId={selectedAthlete.id}
+            timeZone={timeZone}
+            monthStart={month.monthStart}
+          />
+        </Suspense>
       </div>
       <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
     </>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   athleteEventIdFromPath,
+  athleteMonthlyReportHref,
   athleteReportsHref,
   athleteSettingsHref,
   athleteSummarySettingsHref,
@@ -218,10 +219,10 @@ describe("settings nav", () => {
 });
 
 describe("summary settings nav", () => {
-  it("uses Weekly summaries as the mobile title", () => {
+  it("uses Summaries as the mobile title", () => {
     expect(athleteSummarySettingsHref("ath-1")).toBe("/athlete/ath-1/summary-settings");
-    expect(appShellMobileTitle("/athlete/ath-1/summary-settings")).toBe("Weekly summaries");
-    expect(appShellMobileTitle("/athlete/ath-1/summary-settings", "fi")).toBe("Viikkoyhteenvedot");
+    expect(appShellMobileTitle("/athlete/ath-1/summary-settings")).toBe("Summaries");
+    expect(appShellMobileTitle("/athlete/ath-1/summary-settings", "fi")).toBe("Yhteenvedot");
   });
 });
 
@@ -235,11 +236,14 @@ describe("profile nav", () => {
 describe("reports nav", () => {
   it("builds report page hrefs", () => {
     expect(athleteReportsHref("ath-1")).toBe("/athlete/ath-1/reports");
-    expect(athleteReportsHref("ath-1", { from: "2026-06-08", to: "2026-12-07" })).toBe(
-      "/athlete/ath-1/reports?from=2026-06-08&to=2026-12-07",
+    expect(athleteReportsHref("ath-1", "2026-06-01")).toBe(
+      "/athlete/ath-1/reports?month=2026-06-01",
     );
     expect(athleteWeeklyReportHref("ath-1", "2026-10-19")).toBe(
       "/athlete/ath-1/reports/weekly/2026-10-19",
+    );
+    expect(athleteMonthlyReportHref("ath-1", "2026-02-01")).toBe(
+      "/athlete/ath-1/reports/monthly/2026-02-01",
     );
   });
 
@@ -249,6 +253,10 @@ describe("reports nav", () => {
     expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-10-19")).toBe("Week 43");
     expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-10-19", "fi")).toBe("Viikko 43");
     expect(appShellMobileTitle("/athlete/ath-1/reports/weekly/2026-08-17", "fi")).toBe("Viikko 34");
+    expect(appShellMobileTitle("/athlete/ath-1/reports/monthly/2026-02-01")).toBe("February 2026");
+    expect(appShellMobileTitle("/athlete/ath-1/reports/monthly/2026-02-01", "fi")).toBe(
+      "Helmikuu 2026",
+    );
   });
 });
 

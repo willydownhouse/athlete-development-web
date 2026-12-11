@@ -7,11 +7,12 @@ import { getMessages } from "@/lib/messages";
 import type {
   AthleteGoalType,
   AthleteWeeklySummary,
+  MonthlyReportPattern,
   WeeklyEffortLevel,
   WeeklyReportGoalStatus,
   WeeklySummaryGoal,
 } from "@/lib/types";
-import { formatWeeklyPeriodRange } from "@/lib/weekly-report";
+import { addMondayWeeks, formatWeeklyPeriodRange } from "@/lib/weekly-report";
 
 const GOAL_ACCENT: Record<AthleteGoalType, string> = {
   near: "bg-[#b7d7ec]",
@@ -78,11 +79,21 @@ function ReportLines({
   );
 }
 
+type ReportCardSummary = {
+  periodStart: string;
+  periodEnd: string;
+  goals: WeeklySummaryGoal[];
+  report: AthleteWeeklySummary["report"] & {
+    patterns?: MonthlyReportPattern[];
+  };
+};
+
 type WeeklyReportCardProps = {
-  summary: AthleteWeeklySummary;
+  summary: ReportCardSummary;
   locale: AppLocale;
   headerAction?: ReactNode;
   defaultOpen?: boolean;
+  title?: string;
 };
 
 export function WeeklyReportCard({
@@ -90,18 +101,22 @@ export function WeeklyReportCard({
   locale,
   headerAction,
   defaultOpen = false,
+  title,
 }: WeeklyReportCardProps) {
   const messages = getMessages(locale);
   const report = summary.report;
+  const reportTitle = title ?? messages.profile.weeklyReport;
   const range = formatWeeklyPeriodRange(summary.periodStart, summary.periodEnd, locale);
   const [open, setOpen] = useState(defaultOpen);
   const headerClassName = "bg-gradient-to-b from-[#1e2530] to-[#171b22] px-4 py-5 sm:px-5";
+  const patterns = report.patterns ?? [];
   const hasMore =
     report.highlights.length > 0 ||
     report.concerns.length > 0 ||
     report.goalProgress.length > 0 ||
     report.nextFocus.length > 0 ||
-    report.dataQuality.length > 0;
+    report.dataQuality.length > 0 ||
+    patterns.length > 0;
 
   function toggle() {
     setOpen((value) => !value);
@@ -118,16 +133,12 @@ export function WeeklyReportCard({
               onClick={toggle}
               className="min-w-0 flex-1 cursor-pointer text-left"
             >
-              <span className="block text-sm font-semibold text-[#9ec9e8]">
-                {messages.profile.weeklyReport}
-              </span>
+              <span className="block text-sm font-semibold text-[#9ec9e8]">{reportTitle}</span>
               <span className="mt-0.5 block text-xs tracking-wide text-zinc-500">{range}</span>
             </button>
           ) : (
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#9ec9e8]">
-                {messages.profile.weeklyReport}
-              </p>
+              <p className="text-sm font-semibold text-[#9ec9e8]">{reportTitle}</p>
               <p className="mt-0.5 text-xs tracking-wide text-zinc-500">{range}</p>
             </div>
           )}
@@ -137,7 +148,7 @@ export function WeeklyReportCard({
               <button
                 type="button"
                 aria-expanded={open}
-                aria-label={messages.profile.weeklyReport}
+                aria-label={reportTitle}
                 onClick={toggle}
                 className="cursor-pointer text-[#9ec9e8]"
               >
@@ -217,6 +228,32 @@ export function WeeklyReportCard({
                   {report.nextFocus.map((item, index) => (
                     <li key={`${item.goalId}-${index}`} className="text-sm leading-6 text-zinc-200">
                       {item.text}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {patterns.length > 0 ? (
+              <section className="py-4">
+                <h3 className={`text-sm font-semibold ${SECTION_TONE.highlights}`}>
+                  {messages.profile.reportSections.patterns}
+                </h3>
+                <ul className="mt-2 list-none space-y-3">
+                  {patterns.map((pattern) => (
+                    <li key={`${pattern.text}-${pattern.weekStarts.join("-")}`}>
+                      <p className="text-sm leading-6 text-zinc-200">{pattern.text}</p>
+                      <p className="mt-0.5 text-xs tracking-wide text-zinc-500">
+                        {pattern.weekStarts
+                          .map((weekStart) =>
+                            formatWeeklyPeriodRange(
+                              weekStart,
+                              addMondayWeeks(weekStart, 1),
+                              locale,
+                            ),
+                          )
+                          .join(", ")}
+                      </p>
                     </li>
                   ))}
                 </ul>

@@ -312,6 +312,7 @@ export const fi = {
     startInterview: "Avaa haastattelu",
     updateInterview: "Päivitä haastattelu",
     weeklyReport: "Viikkoraportti",
+    monthlyReport: "Kuukausiraportti",
     allReports: "Kaikki raportit",
     effortLevel: {
       easy: "Kevyt",
@@ -324,6 +325,7 @@ export const fi = {
       nextFocus: "Seuraava askel",
       goalProgress: "Tavoitteiden eteneminen",
       dataQuality: "Tietojen kattavuus",
+      patterns: "Toistuvat teemat",
     },
     goalStatus: {
       forward: "Eteni",
@@ -337,16 +339,28 @@ export const fi = {
     invalidNumber: "Anna kelvollinen numero.",
   },
   reports: {
-    empty: "Ei viikkoraportteja tällä jaksolla.",
-    previousWindow: "Aiemmat viikot",
-    nextWindow: "Myöhemmät viikot",
+    empty: "Tässä kuussa ei ole viikkoja.",
+    previousMonth: "Edellinen kuukausi",
+    nextMonth: "Seuraava kuukausi",
     week: (week: number) => `Viikko ${week}`,
     noReport: "Tältä viikolta ei ole vielä raporttia.",
+    noMonthReport: "Tältä kuukaudelta ei ole vielä raporttia.",
     weekNotEnded: "Tämä viikko ei ole vielä päättynyt.",
     generate: "Luo raportti",
     regenerate: "Luo uudelleen",
     regenerationLimit: "Tämä viikko on jo luotu uudelleen 3 kertaa.",
+    monthRegenerationLimit: "Tämä kuukausi on jo luotu uudelleen 3 kertaa.",
     generating: "Luodaan…",
+    readiness: {
+      noEvents: "Ei tapahtumia",
+      missing: "Raportti puuttuu",
+      notEnded: "Viikko ei ole päättynyt",
+    },
+    monthReason: {
+      missingWeeks: "Joiltain viikoilta puuttuu vielä raportti.",
+      notEnded: "Tämä kuukausi ei ole vielä päättynyt.",
+      notEnoughWeeks: "Vähintään kahdelta viikolta tarvitaan raportti.",
+    },
     status: {
       none: "Ei luotu",
       pending: "Odottaa",
@@ -519,15 +533,15 @@ export const fi = {
     summariesHint: "Aikavyöhyke, kieli ja taso.",
   },
   summarySettings: {
-    title: "Viikkoyhteenvedot",
-    pageHint: "Valitse kieli ja taso, joilla urheilijan viikkoyhteenveto kirjoitetaan.",
+    title: "Yhteenvedot",
+    pageHint: "Valitse kieli ja taso, joilla urheilijan yhteenvedot kirjoitetaan.",
     enabled: "Viikkoyhteenvedot",
     enabledHint:
       "Laita tämä päälle, kun urheilijalle kirjoitetaan viikkoyhteenvedot automaattisesti.",
     createdHint:
       "Viikkoyhteenvedot luodaan maanantain ja tiistaiyön välillä, joten edellisen viikon tapahtumat kannattaa kirjata maanantai-iltaan mennessä.",
     timeZone: "Aikavyöhyke",
-    timeZoneHint: "Viikot alkavat ja päättyvät Suomen ajassa.",
+    timeZoneHint: "Viikot ja kuukaudet käyttävät Suomen aikaa.",
     finland: "Suomi (Europe/Helsinki)",
     language: "Kieli",
     languageHint: "Yhteenveto kirjoitetaan tällä kielellä.",
