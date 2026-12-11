@@ -17,7 +17,7 @@ type ProfileWeeklyReportSectionProps = {
 export function ProfileWeeklyReportSkeleton() {
   return (
     <section className="mt-6 overflow-hidden rounded-2xl bg-[#171b22]">
-      <div className="bg-gradient-to-b from-[#1e2530] to-[#171b22] px-4 py-5 sm:px-5">
+      <div className="px-4 py-5 sm:px-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <Skeleton className="h-4 w-28" />
@@ -70,7 +70,7 @@ export async function ProfileWeeklyReportSection({ athleteId }: ProfileWeeklyRep
     return (
       <section className="mt-6 rounded-2xl bg-[#171b22] px-4 py-5 sm:px-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-[#9ec9e8]">{messages.profile.weeklyReport}</p>
+          <p className="text-base font-semibold text-white">{messages.profile.weeklyReport}</p>
           {allReportsLink}
         </div>
       </section>

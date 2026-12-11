@@ -313,6 +313,7 @@ export const en = {
       hard: "Hard",
     },
     reportSections: {
+      whatHappened: "What happened",
       highlights: "Highlights",
       concerns: "Worth attention",
       nextFocus: "Next focus",

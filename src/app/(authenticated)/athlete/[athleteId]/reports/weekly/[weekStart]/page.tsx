@@ -107,12 +107,12 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
             emptyLabel={messages.reports.noReport}
           >
             {result.summary ? (
-              <WeeklyReportCard summary={result.summary} locale={locale} defaultOpen />
+              <WeeklyReportCard summary={result.summary} locale={locale} collapsible={false} />
             ) : null}
           </WeeklyReportWriteForm>
         ) : result.summary ? (
           <div className="mt-6">
-            <WeeklyReportCard summary={result.summary} locale={locale} defaultOpen />
+            <WeeklyReportCard summary={result.summary} locale={locale} collapsible={false} />
           </div>
         ) : (
           <p className="mt-6 rounded-2xl bg-[#171b22] px-4 py-5 text-sm text-zinc-400">

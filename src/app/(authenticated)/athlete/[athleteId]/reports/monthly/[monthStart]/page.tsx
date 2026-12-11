@@ -108,7 +108,7 @@ export default async function MonthlyReportPage({ params }: MonthlyReportPagePro
               <WeeklyReportCard
                 summary={summary}
                 locale={locale}
-                defaultOpen
+                collapsible={false}
                 title={messages.profile.monthlyReport}
               />
             ) : null}
@@ -118,7 +118,7 @@ export default async function MonthlyReportPage({ params }: MonthlyReportPagePro
             <WeeklyReportCard
               summary={summary}
               locale={locale}
-              defaultOpen
+              collapsible={false}
               title={messages.profile.monthlyReport}
             />
           </div>
