@@ -53,7 +53,7 @@ export async function MonthlyJobsSection({
     );
   } catch {
     return (
-      <p className="mt-4 rounded-2xl bg-[#2a1717] px-4 py-3 text-sm text-red-300">
+      <p className="rounded-2xl bg-[#2a1717] px-4 py-3 text-sm text-red-300 lg:mt-6">
         {messages.actions.loadReports}
       </p>
     );
@@ -61,7 +61,7 @@ export async function MonthlyJobsSection({
 
   const month = months[0];
   if (!month) {
-    return <p className="mt-4 text-sm text-zinc-400">{messages.reports.empty}</p>;
+    return <p className="text-sm text-zinc-400 lg:mt-6">{messages.reports.empty}</p>;
   }
 
   const current = currentMonthStart(timeZone);
@@ -71,7 +71,18 @@ export async function MonthlyJobsSection({
   const weeks = [...month.weeks].reverse();
 
   return (
-    <div className="mt-4 space-y-6">
+    <div className="space-y-6 lg:mt-6">
+      <div className="space-y-3">
+        <MonthRow athleteId={athleteId} month={month} locale={locale} />
+        <ul className="overflow-hidden rounded-2xl bg-[#171b22]">
+          {weeks.map((week) => (
+            <li key={week.weekStart} className="border-b border-white/5 last:border-b-0">
+              <WeekRow athleteId={athleteId} week={week} locale={locale} />
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <div className="flex items-center justify-between gap-3">
         <Link
           href={athleteReportsHref(athleteId, previous)}
@@ -89,17 +100,6 @@ export async function MonthlyJobsSection({
         ) : (
           <span className="text-sm text-zinc-600">{messages.reports.nextMonth}</span>
         )}
-      </div>
-
-      <div className="space-y-3">
-        <MonthRow athleteId={athleteId} month={month} locale={locale} />
-        <ul className="overflow-hidden rounded-2xl bg-[#171b22]">
-          {weeks.map((week) => (
-            <li key={week.weekStart} className="border-b border-white/5 last:border-b-0">
-              <WeekRow athleteId={athleteId} week={week} locale={locale} />
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
   );

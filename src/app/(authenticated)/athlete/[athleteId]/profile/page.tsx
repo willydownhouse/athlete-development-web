@@ -1,28 +1,22 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import { BackLink } from "@/components/dashboard/back-link";
 import {
   athleteCalendarHref,
   athleteEventsHref,
+  athleteReportsHref,
   athleteSettingsHref,
-  athleteStatsHref,
   dashboardHref,
 } from "@/components/dashboard/dashboard-nav";
 import { AthleteProfileForm } from "@/components/profile/athlete-profile-form";
 import { ProfileGoalsSection } from "@/components/profile/profile-goals-section";
 import { ProfileOnboardingSection } from "@/components/profile/profile-onboarding-section";
-import {
-  ProfileWeeklyReportSection,
-  ProfileWeeklyReportSkeleton,
-} from "@/components/profile/profile-weekly-report-section";
 import { AthleteProfilePhoto } from "@/components/profile/athlete-profile-photo";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { fetchAthleteGoals, fetchAthleteProfileFields } from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
-import { HOCKEY_SPORT_SLUG } from "@/lib/constants";
 import { canGenerateWeeklyReport, dateOnlyInputValue } from "@/lib/date-of-birth";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getMessages } from "@/lib/messages";
@@ -60,12 +54,8 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
     selectedAthlete.relationshipToAthlete,
     selectedAthlete.dateOfBirth,
   );
-  const statsHref =
-    selectedAthlete.focusSport.slug === HOCKEY_SPORT_SLUG
-      ? athleteStatsHref(selectedAthlete.id)
-      : undefined;
   const calendarHref = athleteCalendarHref(selectedAthlete.id);
-  const historyHref = athleteEventsHref(selectedAthlete.id);
+  const reportsHref = athleteReportsHref(selectedAthlete.id);
 
   return (
     <>
@@ -76,31 +66,29 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
           <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only">
             {messages.nav.profile}
           </h1>
-          <nav className="hidden shrink-0 items-center gap-3 lg:flex">
-            {statsHref ? (
-              <Link
-                href={statsHref}
-                className="text-sm font-medium text-zinc-300 transition hover:text-white"
-              >
-                {messages.nav.stats}
-              </Link>
-            ) : null}
+          <nav className="flex shrink-0 items-center gap-3 max-lg:ml-auto">
             <Link
               href={calendarHref}
-              className="text-sm font-medium text-zinc-300 transition hover:text-white"
+              className="text-sm font-medium text-zinc-300 transition hover:text-white max-lg:hidden"
             >
               {messages.nav.calendar}
             </Link>
             <Link
-              href={historyHref}
-              className="text-sm font-medium text-zinc-300 transition hover:text-white"
+              href={reportsHref}
+              className="text-sm font-medium text-zinc-300 transition hover:text-white max-lg:hidden"
+            >
+              {messages.nav.reports}
+            </Link>
+            <Link
+              href={athleteEventsHref(selectedAthlete.id)}
+              className="text-sm font-medium text-zinc-300 transition hover:text-white max-lg:hidden"
             >
               {messages.nav.history}
             </Link>
             {showSettings ? (
               <Link
                 href={athleteSettingsHref(selectedAthlete.id)}
-                className="text-sm font-medium text-zinc-300 transition hover:text-white"
+                className="text-sm font-medium text-zinc-300 transition hover:text-white max-lg:hidden"
               >
                 {messages.nav.settings}
               </Link>
@@ -133,21 +121,50 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
 
         <ProfileGoalsSection athleteId={selectedAthlete.id} goals={goals} />
 
-        <Suspense fallback={<ProfileWeeklyReportSkeleton />}>
-          <ProfileWeeklyReportSection athleteId={selectedAthlete.id} />
-        </Suspense>
-
         <ProfileOnboardingSection
           athleteId={selectedAthlete.id}
           relationshipToAthlete={selectedAthlete.relationshipToAthlete}
           dateOfBirth={selectedAthlete.dateOfBirth}
         />
+
+        <ProfileActionLink
+          href={athleteEventsHref(selectedAthlete.id)}
+          label={messages.nav.history}
+          hint={messages.profile.historyHint}
+        />
+        {showSettings ? (
+          <ProfileActionLink
+            href={athleteSettingsHref(selectedAthlete.id)}
+            label={messages.nav.settings}
+            hint={messages.settings.pageHint}
+          />
+        ) : null}
       </div>
-      <AthleteSectionBottomNav
-        athlete={selectedAthlete}
-        current="profile"
-        showSettings={showSettings}
-      />
+      <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
     </>
+  );
+}
+
+function ProfileActionLink({ href, label, hint }: { href: string; label: string; hint: string }) {
+  return (
+    <Link
+      href={href}
+      className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-[#171b22] px-4 py-4 transition hover:bg-[#1c222c] sm:px-5 lg:hidden"
+    >
+      <span>
+        <span className="block text-sm font-medium text-white">{label}</span>
+        <span className="mt-1 block text-sm text-zinc-400">{hint}</span>
+      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        className="h-4 w-4 shrink-0 text-zinc-500"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" d="m8 5 5 5-5 5" />
+      </svg>
+    </Link>
   );
 }

@@ -9,7 +9,7 @@ import {
   athleteWeeklyReportHref,
   onboardingInterviewHref,
   activeSidebarAthleteId,
-  athleteSectionNavHrefs,
+  athleteBottomNavHrefs,
   appShellMobileTitle,
   expectsMobileHeaderDetail,
   ACCESS_NAV_LABEL,
@@ -143,58 +143,13 @@ describe("invites nav", () => {
   });
 });
 
-describe("athleteSectionNavHrefs", () => {
-  const hockeyAthlete = {
-    id: "ath-1",
-    focusSport: { slug: "hockey" },
-  };
-
-  it("omits the current page and keeps the other athlete sections", () => {
-    expect(athleteSectionNavHrefs(hockeyAthlete, "calendar")).toEqual({
+describe("athleteBottomNavHrefs", () => {
+  it("keeps the same four destinations", () => {
+    expect(athleteBottomNavHrefs("ath-1")).toEqual({
       todayHref: "/athlete/ath-1/dashboard",
-      statsHref: "/athlete/ath-1/stats?statsPeriod=week",
-      calendarHref: undefined,
-      historyHref: "/athlete/ath-1/events",
+      calendarHref: "/athlete/ath-1/calendar",
+      reportsHref: "/athlete/ath-1/reports",
       profileHref: "/athlete/ath-1/profile",
-      settingsHref: undefined,
-    });
-  });
-
-  it("hides stats for a non-hockey sport", () => {
-    expect(
-      athleteSectionNavHrefs(
-        {
-          id: "ath-1",
-          focusSport: { slug: "soccer" },
-        },
-        "history",
-      ),
-    ).toEqual({
-      todayHref: "/athlete/ath-1/dashboard",
-      statsHref: undefined,
-      calendarHref: "/athlete/ath-1/calendar",
-      historyHref: undefined,
-      profileHref: "/athlete/ath-1/profile",
-      settingsHref: undefined,
-    });
-  });
-
-  it("replaces stats with settings on the profile page", () => {
-    expect(athleteSectionNavHrefs(hockeyAthlete, "profile", { showSettings: true })).toEqual({
-      todayHref: "/athlete/ath-1/dashboard",
-      statsHref: undefined,
-      calendarHref: "/athlete/ath-1/calendar",
-      historyHref: "/athlete/ath-1/events",
-      profileHref: undefined,
-      settingsHref: "/athlete/ath-1/settings",
-    });
-    expect(athleteSectionNavHrefs(hockeyAthlete, "profile")).toEqual({
-      todayHref: "/athlete/ath-1/dashboard",
-      statsHref: "/athlete/ath-1/stats?statsPeriod=week",
-      calendarHref: "/athlete/ath-1/calendar",
-      historyHref: "/athlete/ath-1/events",
-      profileHref: undefined,
-      settingsHref: undefined,
     });
   });
 });
@@ -220,10 +175,10 @@ describe("settings nav", () => {
 });
 
 describe("summary settings nav", () => {
-  it("uses Summaries as the mobile title", () => {
+  it("uses Reports as the mobile title", () => {
     expect(athleteSummarySettingsHref("ath-1")).toBe("/athlete/ath-1/summary-settings");
-    expect(appShellMobileTitle("/athlete/ath-1/summary-settings")).toBe("Summaries");
-    expect(appShellMobileTitle("/athlete/ath-1/summary-settings", "fi")).toBe("Yhteenvedot");
+    expect(appShellMobileTitle("/athlete/ath-1/summary-settings")).toBe("Reports");
+    expect(appShellMobileTitle("/athlete/ath-1/summary-settings", "fi")).toBe("Raportit");
   });
 });
 

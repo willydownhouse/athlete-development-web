@@ -1,4 +1,3 @@
-import { HOCKEY_SPORT_SLUG } from "@/lib/constants";
 import type { HockeyStatsPeriod } from "@/lib/hockey-stats/period";
 import { DEFAULT_APP_LOCALE, type AppLocale } from "@/lib/locale";
 import { getMessages } from "@/lib/messages";
@@ -108,32 +107,14 @@ export function onboardingInterviewHref(athleteId: string): string {
   return `${CHAT_HREF}?${params.toString()}`;
 }
 
-export type AthleteSectionNavPage =
-  "calendar" | "stats" | "history" | "profile" | "access" | "settings";
+export type AthleteBottomNavPage = "today" | "calendar" | "reports" | "profile";
 
-type AthleteSectionNavAthlete = {
-  id: string;
-  focusSport: { slug: string };
-};
-
-export function athleteSectionNavHrefs(
-  athlete: AthleteSectionNavAthlete,
-  current: AthleteSectionNavPage,
-  options?: { showSettings?: boolean },
-) {
-  const showSettings = options?.showSettings === true;
-  const statsHref =
-    showSettings || current === "stats" || athlete.focusSport.slug !== HOCKEY_SPORT_SLUG
-      ? undefined
-      : athleteStatsHref(athlete.id);
-
+export function athleteBottomNavHrefs(athleteId: string) {
   return {
-    todayHref: dashboardHref(athlete.id),
-    statsHref,
-    calendarHref: current === "calendar" ? undefined : athleteCalendarHref(athlete.id),
-    historyHref: current === "history" ? undefined : athleteEventsHref(athlete.id),
-    profileHref: current === "profile" ? undefined : athleteProfileHref(athlete.id),
-    settingsHref: showSettings ? athleteSettingsHref(athlete.id) : undefined,
+    todayHref: dashboardHref(athleteId),
+    calendarHref: athleteCalendarHref(athleteId),
+    reportsHref: athleteReportsHref(athleteId),
+    profileHref: athleteProfileHref(athleteId),
   };
 }
 

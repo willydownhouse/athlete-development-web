@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 
-import { HOCKEY_SPORT_SLUG } from "@/lib/constants";
 import { loadAthleteAvatarUrl } from "@/lib/load-athlete-avatar-url";
 import { loadDashboardEventsBundle } from "@/lib/dashboard-event-data";
 import { getRequestLocale } from "@/lib/locale-server";
@@ -9,12 +8,7 @@ import { getRequestTimeZone } from "@/lib/time-zone-server";
 import type { Athlete, EventType } from "@/lib/types";
 
 import { athleteEventsThisWeekLabel } from "./athlete-meta";
-import {
-  athleteCalendarHref,
-  athleteEventsHref,
-  athleteProfileHref,
-  athleteStatsHref,
-} from "./dashboard-nav";
+import { athleteCalendarHref, athleteProfileHref } from "./dashboard-nav";
 import { DashboardAthletePhoto } from "./dashboard-athlete-photo";
 import { DashboardHeader } from "./dashboard-header";
 import { DashboardInterviewCard } from "./dashboard-interview-card";
@@ -74,11 +68,6 @@ export async function DashboardAthleteContent({
     loadAthleteAvatarUrl(selectedAthlete.id),
     getRequestLocale(),
   ]);
-  const statsHref =
-    selectedAthlete.focusSport.slug === HOCKEY_SPORT_SLUG
-      ? athleteStatsHref(selectedAthlete.id)
-      : undefined;
-
   return (
     <DashboardInteractionsProvider
       key={selectedAthlete.id}
@@ -91,8 +80,6 @@ export async function DashboardAthleteContent({
       <DashboardHeader
         selectedAthlete={selectedAthlete}
         calendarHref={athleteCalendarHref(selectedAthlete.id)}
-        statsHref={statsHref}
-        historyHref={athleteEventsHref(selectedAthlete.id)}
         profileHref={athleteProfileHref(selectedAthlete.id)}
         photo={
           <DashboardAthletePhoto
