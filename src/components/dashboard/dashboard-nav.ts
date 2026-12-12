@@ -316,6 +316,10 @@ function monthlyReportMonthStart(pathname: string): string | null {
   return monthStart ? decodeURIComponent(monthStart) : null;
 }
 
+export function expectsMobileHeaderDetail(pathname: string): boolean {
+  return weeklyReportWeekStart(pathname) !== null || monthlyReportMonthStart(pathname) !== null;
+}
+
 export function weeklyReportTitle(
   weekStart: string,
   locale: AppLocale = DEFAULT_APP_LOCALE,

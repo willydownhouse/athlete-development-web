@@ -4,7 +4,8 @@ import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-
 import { BackLink } from "@/components/dashboard/back-link";
 import { dashboardHref, weeklyReportTitle } from "@/components/dashboard/dashboard-nav";
 import { WEEKLY_JOB_STATUS_CHIP } from "@/components/reports/weekly-job-status";
-import { WeeklyReportCard } from "@/components/reports/weekly-report-card";
+import { MobileHeaderDetail } from "@/components/mobile-header-detail";
+import { ReportPageCard } from "@/components/reports/report-page-card";
 import { WeeklyReportWriteForm } from "@/components/reports/weekly-report-write-form";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { fetchWeeklyJobAndSummary } from "@/lib/api";
@@ -57,6 +58,7 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
       <>
         <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
           <BackLink fallbackHref={dashboardHref(selectedAthlete.id)} />
+          <MobileHeaderDetail date={null} status={null} />
           <p className="mt-6 rounded-2xl bg-[#2a1717] px-4 py-3 text-sm text-red-300">
             {messages.actions.loadReports}
           </p>
@@ -82,22 +84,25 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
         <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white max-lg:sr-only lg:mt-4">
           {weeklyReportTitle(weekStart, locale)}
         </h1>
-        {result.summary ? null : (
-          <p className="mt-4 text-lg font-semibold tracking-tight text-white lg:mt-2">
+        <MobileHeaderDetail
+          date={formatWeeklyPeriodRange(periodStart, periodEnd, locale)}
+          status={result.job?.status ?? null}
+        />
+        <div
+          className={`mt-4 flex flex-wrap items-center gap-2 lg:mt-2 ${detail ? "" : "max-lg:hidden"}`}
+        >
+          <p className="text-xs tracking-wide text-zinc-500 max-lg:hidden">
             {formatWeeklyPeriodRange(periodStart, periodEnd, locale)}
           </p>
-        )}
-
-        {result.job ? (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          {result.job ? (
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${WEEKLY_JOB_STATUS_CHIP[result.job.status]}`}
+              className={`rounded-full px-2.5 py-0.5 text-xs font-medium max-lg:hidden ${WEEKLY_JOB_STATUS_CHIP[result.job.status]}`}
             >
               {messages.reports.status[result.job.status]}
             </span>
-            {detail ? <p className="text-sm text-zinc-400">{detail}</p> : null}
-          </div>
-        ) : null}
+          ) : null}
+          {detail ? <p className="text-sm text-zinc-400">{detail}</p> : null}
+        </div>
 
         {canWrite ? (
           <WeeklyReportWriteForm
@@ -106,13 +111,11 @@ export default async function WeeklyReportPage({ params }: WeeklyReportPageProps
             write={resolveWeeklyReportWrite(result.job, Boolean(result.summary))}
             emptyLabel={messages.reports.noReport}
           >
-            {result.summary ? (
-              <WeeklyReportCard summary={result.summary} locale={locale} collapsible={false} />
-            ) : null}
+            {result.summary ? <ReportPageCard summary={result.summary} locale={locale} /> : null}
           </WeeklyReportWriteForm>
         ) : result.summary ? (
           <div className="mt-6">
-            <WeeklyReportCard summary={result.summary} locale={locale} collapsible={false} />
+            <ReportPageCard summary={result.summary} locale={locale} />
           </div>
         ) : (
           <p className="mt-6 rounded-2xl bg-[#171b22] px-4 py-5 text-sm text-zinc-400">

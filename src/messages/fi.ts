@@ -320,6 +320,7 @@ export const fi = {
       hard: "Kova",
     },
     reportSections: {
+      intensity: "Intensiteetti",
       whatHappened: "Mitä tapahtui",
       highlights: "Onnistumiset",
       concerns: "Huomiot",

@@ -11,6 +11,7 @@ import {
   activeSidebarAthleteId,
   athleteSectionNavHrefs,
   appShellMobileTitle,
+  expectsMobileHeaderDetail,
   ACCESS_NAV_LABEL,
   HISTORY_NAV_LABEL,
   isChatPath,
@@ -257,6 +258,9 @@ describe("reports nav", () => {
     expect(appShellMobileTitle("/athlete/ath-1/reports/monthly/2026-02-01", "fi")).toBe(
       "Helmikuu 2026",
     );
+    expect(expectsMobileHeaderDetail("/athlete/ath-1/reports/weekly/2026-10-19")).toBe(true);
+    expect(expectsMobileHeaderDetail("/athlete/ath-1/reports/monthly/2026-02-01")).toBe(true);
+    expect(expectsMobileHeaderDetail("/athlete/ath-1/reports")).toBe(false);
   });
 });
 

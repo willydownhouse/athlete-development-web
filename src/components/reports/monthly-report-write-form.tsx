@@ -39,9 +39,7 @@ export function MonthlyReportWriteForm({
     <>
       <div className="relative mt-6" aria-busy={loading}>
         {children ? (
-          <div
-            className={`relative overflow-hidden rounded-2xl${loading ? " pointer-events-none" : ""}`}
-          >
+          <div className={`relative${loading ? " pointer-events-none" : ""}`}>
             {children}
             {loading ? <ReportBusyOverlay label={messages.reports.generating} /> : null}
           </div>
