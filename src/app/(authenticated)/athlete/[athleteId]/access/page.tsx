@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AccessList, AccessListSkeleton } from "@/components/access/access-list";
 import { InviteForm } from "@/components/access/invite-form";
+import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import { athleteSettingsHref, dashboardHref } from "@/components/dashboard/dashboard-nav";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
 import { isParentRelationship } from "@/lib/athlete-access-display";
@@ -31,7 +32,7 @@ export default async function AthleteAccessPage({ params }: AthleteAccessPagePro
   }
 
   return (
-    <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-6 sm:px-6 lg:max-w-3xl lg:px-10">
+    <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
       <Link
         href={athleteSettingsHref(selectedAthlete.id)}
         className="inline-flex items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200"
@@ -52,6 +53,7 @@ export default async function AthleteAccessPage({ params }: AthleteAccessPagePro
         </Suspense>
         <InviteForm athleteId={selectedAthlete.id} />
       </div>
+      <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
     </div>
   );
 }

@@ -60,7 +60,7 @@ export default async function MonthlyReportPage({ params }: MonthlyReportPagePro
             {messages.actions.loadReports}
           </p>
         </div>
-        <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
+        <AthleteSectionBottomNav athlete={selectedAthlete} current="reports" />
       </>
     );
   }
@@ -123,7 +123,7 @@ export default async function MonthlyReportPage({ params }: MonthlyReportPagePro
           </p>
         )}
       </div>
-      <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
+      <AthleteSectionBottomNav athlete={selectedAthlete} current="reports" />
     </>
   );
 }

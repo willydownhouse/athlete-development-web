@@ -66,7 +66,7 @@ export default async function AthleteStatsPage({ params, searchParams }: Athlete
           </HockeyStatsSection>
         </div>
       </div>
-      <AthleteSectionBottomNav athlete={selectedAthlete} current="stats" />
+      <AthleteSectionBottomNav athlete={selectedAthlete} />
     </>
   );
 }

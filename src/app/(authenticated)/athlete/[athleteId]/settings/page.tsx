@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import {
   athleteAccessHref,
   athleteProfileHref,
@@ -54,7 +55,7 @@ export default async function AthleteSettingsPage({ params }: AthleteSettingsPag
   ].filter((row) => row !== null);
 
   return (
-    <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-6 sm:px-6 lg:max-w-3xl lg:px-10">
+    <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
       <Link
         href={athleteProfileHref(selectedAthlete.id)}
         className="inline-flex items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200"
@@ -82,6 +83,7 @@ export default async function AthleteSettingsPage({ params }: AthleteSettingsPag
           </Link>
         ))}
       </nav>
+      <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
     </div>
   );
 }

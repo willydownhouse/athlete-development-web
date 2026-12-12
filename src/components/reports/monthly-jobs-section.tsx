@@ -53,7 +53,7 @@ export async function MonthlyJobsSection({
     );
   } catch {
     return (
-      <p className="mt-4 rounded-2xl bg-[#2a1717] px-4 py-3 text-sm text-red-300">
+      <p className="rounded-2xl bg-[#2a1717] px-4 py-3 text-sm text-red-300 lg:mt-6">
         {messages.actions.loadReports}
       </p>
     );
@@ -61,7 +61,7 @@ export async function MonthlyJobsSection({
 
   const month = months[0];
   if (!month) {
-    return <p className="mt-4 text-sm text-zinc-400">{messages.reports.empty}</p>;
+    return <p className="text-sm text-zinc-400 lg:mt-6">{messages.reports.empty}</p>;
   }
 
   const current = currentMonthStart(timeZone);
@@ -70,27 +70,23 @@ export async function MonthlyJobsSection({
   const canGoNext = month.monthStart < current;
   const weeks = [...month.weeks].reverse();
 
-  return (
-    <div className="mt-4 space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          href={athleteReportsHref(athleteId, previous)}
-          className="text-sm font-medium text-zinc-300 transition hover:text-white"
-        >
-          {messages.reports.previousMonth}
-        </Link>
-        {canGoNext ? (
-          <Link
-            href={athleteReportsHref(athleteId, next === current ? undefined : next)}
-            className="text-sm font-medium text-zinc-300 transition hover:text-white"
-          >
-            {messages.reports.nextMonth}
-          </Link>
-        ) : (
-          <span className="text-sm text-zinc-600">{messages.reports.nextMonth}</span>
-        )}
-      </div>
+  function pager() {
+    return (
+      <MonthPager
+        athleteId={athleteId}
+        previous={previous}
+        next={next}
+        canGoNext={canGoNext}
+        isCurrentNext={next === current}
+        previousLabel={messages.reports.previousMonth}
+        nextLabel={messages.reports.nextMonth}
+      />
+    );
+  }
 
+  return (
+    <div>
+      <div className="mb-6 hidden lg:mt-6 lg:block">{pager()}</div>
       <div className="space-y-3">
         <MonthRow athleteId={athleteId} month={month} locale={locale} />
         <ul className="overflow-hidden rounded-2xl bg-[#171b22]">
@@ -101,6 +97,48 @@ export async function MonthlyJobsSection({
           ))}
         </ul>
       </div>
+      <div className="fixed inset-x-0 z-20 border-t border-white/5 bg-[#0b0d10]/95 px-4 py-3 backdrop-blur bottom-[calc(4rem+max(0.5rem,env(safe-area-inset-bottom)))] sm:px-6 lg:hidden">
+        <div className="mx-auto w-full max-w-md">{pager()}</div>
+      </div>
+    </div>
+  );
+}
+
+function MonthPager({
+  athleteId,
+  previous,
+  next,
+  canGoNext,
+  isCurrentNext,
+  previousLabel,
+  nextLabel,
+}: {
+  athleteId: string;
+  previous: string;
+  next: string;
+  canGoNext: boolean;
+  isCurrentNext: boolean;
+  previousLabel: string;
+  nextLabel: string;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <Link
+        href={athleteReportsHref(athleteId, previous)}
+        className="text-sm font-medium text-zinc-300 transition hover:text-white"
+      >
+        {previousLabel}
+      </Link>
+      {canGoNext ? (
+        <Link
+          href={athleteReportsHref(athleteId, isCurrentNext ? undefined : next)}
+          className="text-sm font-medium text-zinc-300 transition hover:text-white"
+        >
+          {nextLabel}
+        </Link>
+      ) : (
+        <span className="text-sm text-zinc-600">{nextLabel}</span>
+      )}
     </div>
   );
 }

@@ -132,7 +132,6 @@ export async function writeMonthlyReportAction(
 
     revalidatePath(athleteMonthlyReportHref(athleteId, monthStart));
     revalidatePath(athleteReportsHref(athleteId));
-    revalidatePath(athleteReportsHref(athleteId, monthStart));
     revalidatePath(athleteProfileHref(athleteId));
     return {};
   } catch (error) {
