@@ -1,8 +1,8 @@
-import { HOCKEY_SPORT_SLUG } from "@/lib/constants";
 import type { HockeyStatsPeriod } from "@/lib/hockey-stats/period";
 import { DEFAULT_APP_LOCALE, type AppLocale } from "@/lib/locale";
 import { getMessages } from "@/lib/messages";
 import { ONBOARDING_ATHLETE_QUERY_PARAM, onboardingChatQuery } from "@/lib/onboarding-chat";
+import { formatMonthTitle } from "@/lib/monthly-report";
 import { isoWeekFromMonday } from "@/lib/weekly-report";
 
 export const CHAT_HREF = "/chat";
@@ -81,21 +81,22 @@ export function athleteSummarySettingsHref(athleteId: string): string {
   return `/athlete/${encodeURIComponent(athleteId)}/summary-settings`;
 }
 
-export function athleteReportsHref(
-  athleteId: string,
-  range?: { from: string; to: string },
-): string {
+export function athleteReportsHref(athleteId: string, month?: string): string {
   const path = `/athlete/${encodeURIComponent(athleteId)}/reports`;
-  if (!range) {
+  if (!month) {
     return path;
   }
 
-  const params = new URLSearchParams({ from: range.from, to: range.to });
+  const params = new URLSearchParams({ month });
   return `${path}?${params.toString()}`;
 }
 
 export function athleteWeeklyReportHref(athleteId: string, weekStart: string): string {
   return `/athlete/${encodeURIComponent(athleteId)}/reports/weekly/${encodeURIComponent(weekStart)}`;
+}
+
+export function athleteMonthlyReportHref(athleteId: string, monthStart: string): string {
+  return `/athlete/${encodeURIComponent(athleteId)}/reports/monthly/${encodeURIComponent(monthStart)}`;
 }
 
 export function onboardingInterviewHref(athleteId: string): string {
@@ -106,32 +107,14 @@ export function onboardingInterviewHref(athleteId: string): string {
   return `${CHAT_HREF}?${params.toString()}`;
 }
 
-export type AthleteSectionNavPage =
-  "calendar" | "stats" | "history" | "profile" | "access" | "settings";
+export type AthleteBottomNavPage = "today" | "calendar" | "reports" | "profile";
 
-type AthleteSectionNavAthlete = {
-  id: string;
-  focusSport: { slug: string };
-};
-
-export function athleteSectionNavHrefs(
-  athlete: AthleteSectionNavAthlete,
-  current: AthleteSectionNavPage,
-  options?: { showSettings?: boolean },
-) {
-  const showSettings = options?.showSettings === true;
-  const statsHref =
-    showSettings || current === "stats" || athlete.focusSport.slug !== HOCKEY_SPORT_SLUG
-      ? undefined
-      : athleteStatsHref(athlete.id);
-
+export function athleteBottomNavHrefs(athleteId: string) {
   return {
-    todayHref: dashboardHref(athlete.id),
-    statsHref,
-    calendarHref: current === "calendar" ? undefined : athleteCalendarHref(athlete.id),
-    historyHref: current === "history" ? undefined : athleteEventsHref(athlete.id),
-    profileHref: current === "profile" ? undefined : athleteProfileHref(athlete.id),
-    settingsHref: showSettings ? athleteSettingsHref(athlete.id) : undefined,
+    todayHref: dashboardHref(athleteId),
+    calendarHref: athleteCalendarHref(athleteId),
+    reportsHref: athleteReportsHref(athleteId),
+    profileHref: athleteProfileHref(athleteId),
   };
 }
 
@@ -277,6 +260,11 @@ export function appShellMobileTitle(
     return weeklyReportTitle(weeklyReportWeek, locale);
   }
 
+  const monthlyReportMonth = monthlyReportMonthStart(pathname);
+  if (monthlyReportMonth) {
+    return formatMonthTitle(monthlyReportMonth, locale);
+  }
+
   if (/^\/athlete\/[^/]+\/reports\/?$/.test(pathname)) {
     return messages.nav.reports;
   }
@@ -297,10 +285,20 @@ export function appShellMobileTitle(
 }
 
 const weeklyReportPath = /^\/athlete\/[^/]+\/reports\/weekly\/([^/]+)\/?$/;
+const monthlyReportPath = /^\/athlete\/[^/]+\/reports\/monthly\/([^/]+)\/?$/;
 
 function weeklyReportWeekStart(pathname: string): string | null {
   const weekStart = weeklyReportPath.exec(pathname)?.[1];
   return weekStart ? decodeURIComponent(weekStart) : null;
+}
+
+function monthlyReportMonthStart(pathname: string): string | null {
+  const monthStart = monthlyReportPath.exec(pathname)?.[1];
+  return monthStart ? decodeURIComponent(monthStart) : null;
+}
+
+export function expectsMobileHeaderDetail(pathname: string): boolean {
+  return weeklyReportWeekStart(pathname) !== null || monthlyReportMonthStart(pathname) !== null;
 }
 
 export function weeklyReportTitle(

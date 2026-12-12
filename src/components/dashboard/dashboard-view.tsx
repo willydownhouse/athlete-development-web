@@ -1,14 +1,7 @@
-import { HOCKEY_SPORT_SLUG } from "@/lib/constants";
 import type { Athlete, EventType } from "@/lib/types";
 
+import { AthleteSectionBottomNav } from "./athlete-section-bottom-nav";
 import { DashboardAthleteContent } from "./dashboard-athlete-content";
-import { DashboardBottomNav } from "./dashboard-bottom-nav";
-import {
-  athleteCalendarHref,
-  athleteEventsHref,
-  athleteProfileHref,
-  athleteStatsHref,
-} from "./dashboard-nav";
 import { DashboardOnboardingPrompt } from "./dashboard-onboarding-prompt";
 
 type DashboardViewProps = {
@@ -58,16 +51,7 @@ export async function DashboardView({
         )}
       </div>
       {selectedAthlete ? (
-        <DashboardBottomNav
-          statsHref={
-            selectedAthlete.focusSport.slug === HOCKEY_SPORT_SLUG
-              ? athleteStatsHref(selectedAthlete.id)
-              : undefined
-          }
-          calendarHref={athleteCalendarHref(selectedAthlete.id)}
-          historyHref={athleteEventsHref(selectedAthlete.id)}
-          profileHref={athleteProfileHref(selectedAthlete.id)}
-        />
+        <AthleteSectionBottomNav athlete={selectedAthlete} current="today" />
       ) : null}
     </>
   );

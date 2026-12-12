@@ -15,11 +15,15 @@ import {
   fetchAthleteGoals,
   fetchAthleteOnboardingSummary,
   fetchAthleteWeeklySummary,
+  createMonthlySummary,
   createWeeklySummary,
+  fetchMonthlyJobAndSummary,
+  fetchMonthlySummaryMonths,
   fetchAthleteSummarySettings,
   updateAthleteSummarySettings,
   fetchWeeklyJobAndSummary,
   fetchWeeklyJobs,
+  regenerateMonthlySummary,
   regenerateWeeklySummary,
   fetchAthleteProfileFields,
   fetchAthletes,
@@ -429,6 +433,57 @@ describe("api client", () => {
       `http://api.test/api/athletes/${athleteId}/summaries/weekly/regenerate`,
     );
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual(body);
+  });
+
+  it("lists one month and creates or regenerates its summary", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const athleteId = "22222222-2222-4222-8222-222222222222";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ months: [] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ job: null, summary: null }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ job: null, summary: null }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ job: null, summary: null }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const body = { monthStart: "2026-02-01", timeZone: "Europe/Helsinki", locale: "fi" as const };
+    await fetchMonthlySummaryMonths(
+      "test-token",
+      athleteId,
+      "2026-02-01",
+      "2026-03-01",
+      "Europe/Helsinki",
+    );
+    await fetchMonthlyJobAndSummary("test-token", athleteId, "2026-02-01", "Europe/Helsinki");
+    await createMonthlySummary("test-token", athleteId, body);
+    await regenerateMonthlySummary("test-token", athleteId, body);
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `http://api.test/api/athletes/${athleteId}/summaries/months?from=2026-02-01&to=2026-03-01&timeZone=Europe%2FHelsinki`,
+    );
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(
+      `http://api.test/api/athletes/${athleteId}/summaries/monthly/2026-02-01?timeZone=Europe%2FHelsinki`,
+    );
+    expect(fetchMock.mock.calls[2]?.[0]).toBe(
+      `http://api.test/api/athletes/${athleteId}/summaries/monthly`,
+    );
+    expect(fetchMock.mock.calls[3]?.[0]).toBe(
+      `http://api.test/api/athletes/${athleteId}/summaries/monthly/regenerate`,
+    );
+    expect(JSON.parse(String(fetchMock.mock.calls[2]?.[1]?.body))).toEqual(body);
   });
 
   it("fetches the current goals", async () => {
