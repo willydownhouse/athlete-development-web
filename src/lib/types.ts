@@ -139,8 +139,8 @@ type MonthlySummaryReadinessReason = "missingWeeks" | "notEnded" | "notEnoughWee
 export type MonthlySummaryListWeek = {
   weekStart: string;
   weekEnd: string;
-  status: WeeklyReportJobStatus | null;
-  reason: string | null;
+  jobStatus: WeeklyReportJobStatus | null;
+  jobReason: string | null;
   readiness: MonthlyWeekReadiness;
 };
 

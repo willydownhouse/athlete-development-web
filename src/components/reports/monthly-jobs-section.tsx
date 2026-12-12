@@ -165,8 +165,8 @@ function WeekRow({
   locale: AppLocale;
 }) {
   const messages = getMessages(locale);
-  const status = week.status ?? "none";
-  const chipClass = week.status ? WEEKLY_JOB_STATUS_CHIP[week.status] : WEEKLY_JOB_NONE_CHIP;
+  const status = week.jobStatus ?? "none";
+  const chipClass = week.jobStatus ? WEEKLY_JOB_STATUS_CHIP[week.jobStatus] : WEEKLY_JOB_NONE_CHIP;
   const isoWeek = isoWeekFromMonday(week.weekStart);
   const dates = formatWeeklyPeriodRange(week.weekStart, week.weekEnd, locale);
   const readiness = readinessLabel(week.readiness, messages.reports.readiness);
@@ -184,8 +184,8 @@ function WeekRow({
           <span className="mt-0.5 block text-xs tracking-wide text-zinc-500">{dates}</span>
         )}
         {readiness ? <span className="mt-1 block text-xs text-zinc-500">{readiness}</span> : null}
-        {week.reason ? (
-          <span className="mt-1 block text-xs text-zinc-400">{week.reason}</span>
+        {week.jobReason ? (
+          <span className="mt-1 block text-xs text-zinc-400">{week.jobReason}</span>
         ) : null}
       </span>
       <span
