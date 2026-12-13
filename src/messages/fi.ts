@@ -362,7 +362,8 @@ export const fi = {
     monthReason: {
       missingWeeks: "Joiltain viikoilta puuttuu vielä raportti.",
       notEnded: "Tämä kuukausi ei ole vielä päättynyt.",
-      notEnoughWeeks: "Vähintään kahdelta viikolta tarvitaan raportti.",
+      notEnoughWeeks: (needed: number, total: number) =>
+        `Vähintään ${needed}/${total} viikolta tarvitaan raportti.`,
     },
     status: {
       none: "Ei luotu",

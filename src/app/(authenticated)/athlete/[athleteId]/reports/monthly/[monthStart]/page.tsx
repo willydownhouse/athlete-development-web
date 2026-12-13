@@ -117,9 +117,14 @@ export default async function MonthlyReportPage({ params }: MonthlyReportPagePro
           </div>
         ) : (
           <p className="mt-6 rounded-2xl bg-[#171b22] px-4 py-5 text-sm text-zinc-400">
-            {result.reason
-              ? messages.reports.monthReason[result.reason]
-              : messages.reports.noMonthReport}
+            {result.reason === "notEnoughWeeks"
+              ? messages.reports.monthReason.notEnoughWeeks(
+                  Math.ceil(result.weeks.length / 2),
+                  result.weeks.length,
+                )
+              : result.reason
+                ? messages.reports.monthReason[result.reason]
+                : messages.reports.noMonthReport}
           </p>
         )}
       </div>

@@ -355,7 +355,8 @@ export const en = {
     monthReason: {
       missingWeeks: "Some weeks still need a report.",
       notEnded: "This month has not ended yet.",
-      notEnoughWeeks: "At least two weeks need a report.",
+      notEnoughWeeks: (needed: number, total: number) =>
+        `At least ${needed} of ${total} weeks need a report.`,
     },
     status: {
       none: "Not generated",
