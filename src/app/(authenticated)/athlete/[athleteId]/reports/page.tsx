@@ -59,7 +59,7 @@ export default async function AthleteReportsPage({
           />
         </Suspense>
       </div>
-      <AthleteSectionBottomNav athlete={selectedAthlete} current="reports" />
+      <AthleteSectionBottomNav athlete={selectedAthlete} current="reports" topBorder />
     </>
   );
 }

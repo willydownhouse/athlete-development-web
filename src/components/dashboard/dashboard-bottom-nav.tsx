@@ -12,16 +12,21 @@ const linkClassName =
 type DashboardBottomNavProps = {
   athleteId: string;
   current?: AthleteBottomNavPage;
+  topBorder?: boolean;
 };
 
-export async function DashboardBottomNav({ athleteId, current }: DashboardBottomNavProps) {
+export async function DashboardBottomNav({
+  athleteId,
+  current,
+  topBorder = false,
+}: DashboardBottomNavProps) {
   const messages = getMessages(await getRequestLocale());
   const hrefs = athleteBottomNavHrefs(athleteId);
 
   return (
     <nav
       aria-label={messages.nav.athletePages}
-      className="fixed inset-x-0 bottom-0 z-30 bg-[#0b0d10]/95 backdrop-blur lg:hidden"
+      className={`fixed inset-x-0 bottom-0 z-30 bg-[#0b0d10]/95 backdrop-blur lg:hidden${topBorder ? " border-t border-t-white/10" : ""}`}
     >
       <div className="flex px-4 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6">
         <NavLink
@@ -72,10 +77,6 @@ function NavLink({
     >
       {icon}
       <span className="text-[11px] font-medium leading-none">{label}</span>
-      <span
-        aria-hidden="true"
-        className={`h-0.5 w-4 rounded-full ${active ? "bg-white" : "invisible"}`}
-      />
     </Link>
   );
 }

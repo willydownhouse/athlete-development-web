@@ -97,7 +97,7 @@ export async function MonthlyJobsSection({
           ))}
         </ul>
       </div>
-      <div className="fixed inset-x-0 z-20 border-t border-white/5 bg-[#0b0d10]/95 px-4 py-3 backdrop-blur bottom-[calc(4rem+max(0.5rem,env(safe-area-inset-bottom)))] sm:px-6 lg:hidden">
+      <div className="fixed inset-x-0 z-20 bg-[#0b0d10]/95 px-4 py-3 backdrop-blur bottom-[calc(4rem+max(0.5rem,env(safe-area-inset-bottom)))] sm:px-6 lg:hidden">
         <div className="mx-auto w-full max-w-md">{pager()}</div>
       </div>
     </div>
