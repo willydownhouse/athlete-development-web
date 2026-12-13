@@ -132,6 +132,69 @@ export type WeeklyJobAndSummary = {
   summary: AthleteWeeklySummary | null;
 };
 
+export type MonthlyWeekReadiness = "done" | "noEvents" | "missing" | "notEnded";
+
+type MonthlySummaryReadinessReason = "missingWeeks" | "notEnded" | "notEnoughWeeks";
+
+export type MonthlySummaryListWeek = {
+  weekStart: string;
+  weekEnd: string;
+  jobStatus: WeeklyReportJobStatus | null;
+  jobReason: string | null;
+  readiness: MonthlyWeekReadiness;
+};
+
+type MonthlySummaryListJob = {
+  id: string;
+  type: "monthly";
+  monthStart: string;
+  periodStart: string;
+  periodEnd: string;
+  status: WeeklyReportJobStatus;
+  reason: string | null;
+  error: string | null;
+  locale: "en" | "fi";
+  model: string;
+  attempts: number;
+  regenerationCount: number;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+};
+
+export type MonthlyReportPattern = {
+  text: string;
+  weekStarts: string[];
+};
+
+type AthleteMonthlySummary = {
+  id: string;
+  sportId: string;
+  type: "monthly";
+  monthStart: string;
+  periodStart: string;
+  periodEnd: string;
+  report: AthleteWeeklyReport & { patterns: MonthlyReportPattern[] };
+  goals: WeeklySummaryGoal[];
+  updatedAt: string;
+};
+
+export type MonthlySummaryListItem = {
+  monthStart: string;
+  periodStart: string;
+  periodEnd: string;
+  canCreate: boolean;
+  reason: MonthlySummaryReadinessReason | null;
+  availableFrom: string;
+  job: MonthlySummaryListJob | null;
+  summary: { id: string; updatedAt: string } | null;
+  weeks: MonthlySummaryListWeek[];
+};
+
+export type MonthlyJobAndSummary = Omit<MonthlySummaryListItem, "summary"> & {
+  summary: AthleteMonthlySummary | null;
+};
+
 export type AthleteGoalType = "near" | "season" | "long_term";
 
 export type AthleteGoal = {

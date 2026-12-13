@@ -97,7 +97,7 @@ export default async function AthleteEventsPage({ params, searchParams }: Athlet
           </Suspense>
         </div>
       </div>
-      <AthleteSectionBottomNav athlete={selectedAthlete} current="history" />
+      <AthleteSectionBottomNav athlete={selectedAthlete} />
     </>
   );
 }

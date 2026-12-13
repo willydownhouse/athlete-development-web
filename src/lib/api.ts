@@ -13,6 +13,8 @@ import type {
   AthleteSummarySettings,
   AthleteSummaryTier,
   AthleteWeeklySummary,
+  MonthlyJobAndSummary,
+  MonthlySummaryListItem,
   WeeklyJobAndSummary,
   WeeklyReportJob,
   AthleteProfileField,
@@ -348,6 +350,35 @@ export async function updateAthleteSummarySettings(
   );
 }
 
+export async function fetchMonthlySummaryMonths(
+  token: string,
+  athleteId: string,
+  from: string,
+  to: string,
+  timeZone: string,
+): Promise<MonthlySummaryListItem[]> {
+  const params = new URLSearchParams({ from, to, timeZone });
+  const result = await apiFetch<{ months: MonthlySummaryListItem[] }>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summaries/months?${params.toString()}`,
+  );
+
+  return result.months;
+}
+
+export async function fetchMonthlyJobAndSummary(
+  token: string,
+  athleteId: string,
+  monthStart: string,
+  timeZone?: string,
+): Promise<MonthlyJobAndSummary> {
+  const params = timeZone ? `?${new URLSearchParams({ timeZone }).toString()}` : "";
+  return apiFetch<MonthlyJobAndSummary>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summaries/monthly/${encodeURIComponent(monthStart)}${params}`,
+  );
+}
+
 export async function fetchWeeklyJobAndSummary(
   token: string,
   athleteId: string,
@@ -367,6 +398,36 @@ export async function createWeeklySummary(
   return apiFetch<WeeklyJobAndSummary>(
     token,
     `/api/athletes/${encodeURIComponent(athleteId)}/summaries/weekly`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export async function createMonthlySummary(
+  token: string,
+  athleteId: string,
+  body: { monthStart: string; timeZone: string; locale: AppLocale },
+): Promise<void> {
+  await apiFetch<unknown>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summaries/monthly`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export async function regenerateMonthlySummary(
+  token: string,
+  athleteId: string,
+  body: { monthStart: string; timeZone: string; locale: AppLocale },
+): Promise<void> {
+  await apiFetch<unknown>(
+    token,
+    `/api/athletes/${encodeURIComponent(athleteId)}/summaries/monthly/regenerate`,
     {
       method: "POST",
       body: JSON.stringify(body),

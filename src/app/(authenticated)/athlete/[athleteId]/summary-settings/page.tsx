@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import { athleteSettingsHref, dashboardHref } from "@/components/dashboard/dashboard-nav";
 import { SummarySettingsForm } from "@/components/summary-settings/summary-settings-form";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
@@ -46,7 +47,7 @@ export default async function SummarySettingsPage({ params }: SummarySettingsPag
   }
 
   return (
-    <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-6 sm:px-6 lg:max-w-3xl lg:px-10">
+    <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
       <Link
         href={athleteSettingsHref(selectedAthlete.id)}
         className="inline-flex items-center text-sm font-medium text-zinc-400 transition hover:text-zinc-200"
@@ -71,6 +72,7 @@ export default async function SummarySettingsPage({ params }: SummarySettingsPag
           }
         />
       </div>
+      <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
     </div>
   );
 }

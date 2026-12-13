@@ -7,13 +7,19 @@ import type { Athlete } from "@/lib/types";
 
 import { ageGroupFromDateOfBirth } from "./athlete-meta";
 
+function HeaderLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="text-sm font-medium text-zinc-300 transition hover:text-white">
+      {children}
+    </Link>
+  );
+}
+
 type DashboardHeaderProps = {
   selectedAthlete: Athlete | null;
   photo?: ReactNode;
   eventsMeta?: ReactNode;
   calendarHref?: string;
-  statsHref?: string;
-  historyHref?: string;
   profileHref?: string;
 };
 
@@ -22,14 +28,11 @@ export async function DashboardHeader({
   photo,
   eventsMeta,
   calendarHref,
-  statsHref,
-  historyHref,
   profileHref,
 }: DashboardHeaderProps) {
   const messages = getMessages(await getRequestLocale());
   const ageGroup = selectedAthlete ? ageGroupFromDateOfBirth(selectedAthlete.dateOfBirth) : null;
-  const showMetaRow =
-    ageGroup || eventsMeta || calendarHref || statsHref || historyHref || profileHref;
+  const showMetaRow = ageGroup || eventsMeta || calendarHref || profileHref;
 
   return (
     <header>
@@ -53,39 +56,13 @@ export async function DashboardHeader({
                 ) : null}
                 {eventsMeta}
               </div>
-              {calendarHref || statsHref || historyHref || profileHref ? (
+              {calendarHref || profileHref ? (
                 <nav className="hidden shrink-0 items-center gap-3 lg:flex">
-                  {statsHref ? (
-                    <Link
-                      href={statsHref}
-                      className="font-medium text-zinc-300 transition hover:text-white"
-                    >
-                      {messages.nav.stats}
-                    </Link>
-                  ) : null}
                   {calendarHref ? (
-                    <Link
-                      href={calendarHref}
-                      className="font-medium text-zinc-300 transition hover:text-white"
-                    >
-                      {messages.nav.calendar}
-                    </Link>
-                  ) : null}
-                  {historyHref ? (
-                    <Link
-                      href={historyHref}
-                      className="font-medium text-zinc-300 transition hover:text-white"
-                    >
-                      {messages.nav.history}
-                    </Link>
+                    <HeaderLink href={calendarHref}>{messages.nav.calendar}</HeaderLink>
                   ) : null}
                   {profileHref ? (
-                    <Link
-                      href={profileHref}
-                      className="font-medium text-zinc-300 transition hover:text-white"
-                    >
-                      {messages.nav.profile}
-                    </Link>
+                    <HeaderLink href={profileHref}>{messages.nav.profile}</HeaderLink>
                   ) : null}
                 </nav>
               ) : null}

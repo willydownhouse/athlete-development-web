@@ -39,4 +39,16 @@ describe("getMessages", () => {
       "Voit kopioida enintään 20 tapahtumaa kerralla",
     );
   });
+
+  it("names how many weeks a monthly report needs", () => {
+    expect(getMessages("en").reports.monthReason.notEnoughWeeks(3, 5)).toBe(
+      "At least 3 of 5 weeks need a report.",
+    );
+    expect(getMessages("en").reports.monthReason.notEnoughWeeks(2, 4)).toBe(
+      "At least 2 of 4 weeks need a report.",
+    );
+    expect(getMessages("fi").reports.monthReason.notEnoughWeeks(3, 5)).toBe(
+      "Vähintään 3/5 viikolta tarvitaan raportti.",
+    );
+  });
 });
