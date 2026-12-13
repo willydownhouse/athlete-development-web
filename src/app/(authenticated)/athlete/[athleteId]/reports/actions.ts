@@ -78,12 +78,13 @@ export async function writeWeeklyReportAction(
       await createWeeklySummary(token, athleteId, body);
     }
 
-    revalidatePath(athleteWeeklyReportHref(athleteId, weekStart));
-    revalidatePath(athleteReportsHref(athleteId));
-    revalidatePath(athleteProfileHref(athleteId));
     return {};
   } catch (error) {
     return { error: passthroughOrGeneric(error, actions.generic) };
+  } finally {
+    revalidatePath(athleteWeeklyReportHref(athleteId, weekStart));
+    revalidatePath(athleteReportsHref(athleteId));
+    revalidatePath(athleteProfileHref(athleteId));
   }
 }
 
@@ -130,11 +131,12 @@ export async function writeMonthlyReportAction(
       await createMonthlySummary(token, athleteId, body);
     }
 
-    revalidatePath(athleteMonthlyReportHref(athleteId, monthStart));
-    revalidatePath(athleteReportsHref(athleteId));
-    revalidatePath(athleteProfileHref(athleteId));
     return {};
   } catch (error) {
     return { error: passthroughOrGeneric(error, actions.generic) };
+  } finally {
+    revalidatePath(athleteMonthlyReportHref(athleteId, monthStart));
+    revalidatePath(athleteReportsHref(athleteId));
+    revalidatePath(athleteProfileHref(athleteId));
   }
 }

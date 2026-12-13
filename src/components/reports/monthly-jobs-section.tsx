@@ -222,7 +222,7 @@ function WeekRow({
           <span className="mt-0.5 block text-xs tracking-wide text-zinc-500">{dates}</span>
         )}
         {readiness ? <span className="mt-1 block text-xs text-zinc-500">{readiness}</span> : null}
-        {week.jobReason ? (
+        {week.jobReason && week.readiness !== "noEvents" ? (
           <span className="mt-1 block text-xs text-zinc-400">{week.jobReason}</span>
         ) : null}
       </span>
