@@ -424,6 +424,9 @@ export const fi = {
     currentPlan: "Nykyinen tilaus",
     free: "Ilmainen",
     upgrade: "Päivitä tilaus",
+    thisMonth: "Tämä kuukausi",
+    standard: "Chat",
+    assistant: "Avustaja ja raportit",
     limitReached: "Olet saavuttanut tämän kuukauden käyttörajan.",
   },
   calendar: {

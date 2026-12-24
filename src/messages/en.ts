@@ -416,6 +416,9 @@ export const en = {
     currentPlan: "Current plan",
     free: "Free",
     upgrade: "Upgrade plan",
+    thisMonth: "This month",
+    standard: "Chat",
+    assistant: "Assistant and reports",
     limitReached: "You've reached this month's usage limit.",
   },
   calendar: {

@@ -2,12 +2,17 @@ import type { AppLocale } from "@/lib/locale";
 
 export type UserRole = "user" | "maintainer" | "admin";
 
-export type MonthlyUsage = {
-  periodStart: string;
-  periodEnd: string;
+export type MonthlyUsageMeter = {
   limitReached: boolean;
   /** 0–100 filled width of the usage bar. */
   percent: number;
+};
+
+export type MonthlyUsage = {
+  periodStart: string;
+  periodEnd: string;
+  standard: MonthlyUsageMeter;
+  assistant: MonthlyUsageMeter;
 };
 
 export type AthleteAccessRole = "parent" | "athlete";

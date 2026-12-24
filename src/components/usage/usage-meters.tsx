@@ -1,19 +1,29 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { loadMonthlyUsage } from "@/lib/load-monthly-usage";
+import type { AppLocale } from "@/lib/locale";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getMessages } from "@/lib/messages";
 import { formatUsagePercent, formatUsagePeriod } from "@/lib/usage-display";
-import type { MonthlyUsage } from "@/lib/types";
+import type { MonthlyUsage, MonthlyUsageMeter } from "@/lib/types";
 
 export function UsageMetersSkeleton() {
   return (
     <section className="rounded-2xl bg-[#171b22] px-4 py-4 sm:px-5">
-      <div className="flex items-center justify-between gap-3">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-4 w-10" />
+      <Skeleton className="h-4 w-40" />
+      <div className="mt-5 space-y-5">
+        <UsageBarSkeleton />
+        <UsageBarSkeleton />
       </div>
-      <Skeleton className="mt-3 h-2 w-full rounded-full" />
     </section>
+  );
+}
+
+function UsageBarSkeleton() {
+  return (
+    <div>
+      <Skeleton className="h-4 w-28" />
+      <Skeleton className="mt-2 h-2 w-full rounded-full" />
+    </div>
   );
 }
 
@@ -42,29 +52,65 @@ async function UsageMetersCard({ usage }: { usage: MonthlyUsage }) {
   return (
     <section className="rounded-2xl bg-[#171b22] px-4 py-4 sm:px-5">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm font-semibold text-white sm:text-base">
-          {formatUsagePeriod(usage.periodStart, locale)}
-        </p>
+        <h2 className="text-sm font-semibold text-white sm:text-base">
+          {messages.usage.thisMonth}
+        </h2>
+        <p className="text-sm text-zinc-400">{formatUsagePeriod(usage.periodStart, locale)}</p>
+      </div>
+
+      <div className="mt-5 space-y-5">
+        <UsageMeter
+          label={messages.usage.standard}
+          meter={usage.standard}
+          locale={locale}
+          limitReachedMessage={messages.usage.limitReached}
+        />
+        <UsageMeter
+          label={messages.usage.assistant}
+          meter={usage.assistant}
+          locale={locale}
+          limitReachedMessage={messages.usage.limitReached}
+        />
+      </div>
+    </section>
+  );
+}
+
+function UsageMeter({
+  label,
+  meter,
+  locale,
+  limitReachedMessage,
+}: {
+  label: string;
+  meter: MonthlyUsageMeter;
+  locale: AppLocale;
+  limitReachedMessage: string;
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-sm font-medium text-white">{label}</p>
         <p className="text-sm tabular-nums text-zinc-400">
-          {formatUsagePercent(usage.percent, locale)}
+          {formatUsagePercent(meter.percent, locale)}
         </p>
       </div>
 
-      {usage.limitReached ? (
-        <p className="mt-2 text-sm text-[#f0d4a8]">{messages.usage.limitReached}</p>
+      {meter.limitReached ? (
+        <p className="mt-2 text-sm text-[#f0d4a8]">{limitReachedMessage}</p>
       ) : null}
 
       <div
-        className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"
+        className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"
         role="progressbar"
-        aria-label={messages.usage.title}
+        aria-label={label}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={usage.percent}
-        aria-valuetext={formatUsagePercent(usage.percent, locale)}
+        aria-valuenow={meter.percent}
+        aria-valuetext={formatUsagePercent(meter.percent, locale)}
       >
-        <div className="h-full rounded-full bg-[#9ec9e8]" style={{ width: `${usage.percent}%` }} />
+        <div className="h-full rounded-full bg-[#9ec9e8]" style={{ width: `${meter.percent}%` }} />
       </div>
-    </section>
+    </div>
   );
 }
