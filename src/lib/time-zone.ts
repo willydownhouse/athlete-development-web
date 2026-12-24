@@ -198,6 +198,29 @@ export function formatZonedTimeRange(
   return `${formatZonedShortDate(timeZone, startedAt, endedAt, locale)} ${startTime} – ${formatZonedShortDate(timeZone, endedAt, startedAt, locale)} ${endTime}`;
 }
 
+export function formatZonedDateTimeRange(
+  timeZone: string,
+  startedAt: Date,
+  endedAt?: Date | null,
+  locale: AppLocale = DEFAULT_APP_LOCALE,
+  referenceDate = new Date(),
+): string {
+  const startDate = formatZonedShortDate(timeZone, startedAt, referenceDate, locale);
+  const startTime = formatZonedTime(timeZone, startedAt);
+
+  if (!endedAt) {
+    return `${startDate} · ${startTime}`;
+  }
+
+  const endTime = formatZonedTime(timeZone, endedAt);
+
+  if (getZonedDateString(timeZone, startedAt) === getZonedDateString(timeZone, endedAt)) {
+    return `${startDate} · ${startTime} – ${endTime}`;
+  }
+
+  return `${startDate} ${startTime} – ${formatZonedShortDate(timeZone, endedAt, referenceDate, locale)} ${endTime}`;
+}
+
 export function formatZonedShortDate(
   timeZone: string,
   date: Date,

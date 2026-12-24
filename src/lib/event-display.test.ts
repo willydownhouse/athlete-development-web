@@ -55,4 +55,12 @@ describe("eventDetail", () => {
     expect(eventDetail(event, { timeZone: "Europe/Oslo", locale: "en" })).toBe("16:00 · Hard");
     expect(eventDetail(event, { timeZone: "Europe/Oslo", locale: "fi" })).toBe("16:00 · Kova");
   });
+
+  it("strips markdown markers from the description preview", () => {
+    const event = buildEvent({ description: "**Nilkan keinut** — 30 s/jalka" });
+
+    expect(eventDetail(event, { timeZone: "Europe/Oslo", locale: "en" })).toBe(
+      "16:00 · Nilkan keinut — 30 s/jalka",
+    );
+  });
 });

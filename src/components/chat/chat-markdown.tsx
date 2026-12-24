@@ -8,15 +8,17 @@ export function ChatMarkdown({
   content,
   trailing,
   hiddenFromAT = false,
+  className = CONTENT_CLASS,
 }: {
   content: string;
   trailing?: ReactNode;
   hiddenFromAT?: boolean;
+  className?: string;
 }) {
   const segments = parseChatMarkdown(content);
 
   return (
-    <p className={CONTENT_CLASS} aria-hidden={hiddenFromAT || undefined}>
+    <p className={className} aria-hidden={hiddenFromAT || undefined}>
       {segments.map((segment, index) => {
         if (segment.type === "strong") {
           return <strong key={index}>{segment.value}</strong>;

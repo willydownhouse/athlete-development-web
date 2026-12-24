@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatZonedDateTimeRange,
   formatZonedShortDate,
   formatZonedTimeRange,
   getZonedDayRange,
@@ -127,6 +128,58 @@ describe("formatZonedTimeRange", () => {
         new Date("2026-12-31T23:00:00.000Z"),
       ),
     ).toBe("Thu 31 Dec 2026 23:00 – Fri 1 Jan 2027 01:00");
+  });
+});
+
+describe("formatZonedDateTimeRange", () => {
+  const referenceDate = new Date("2026-09-01T12:00:00.000Z");
+
+  it("always includes a short date with the start time", () => {
+    expect(
+      formatZonedDateTimeRange(
+        "Europe/Helsinki",
+        new Date("2026-08-05T16:00:00.000Z"),
+        null,
+        "en",
+        referenceDate,
+      ),
+    ).toBe("Wed 5 Aug · 19:00");
+  });
+
+  it("keeps a same-day range on one date", () => {
+    expect(
+      formatZonedDateTimeRange(
+        "Europe/Helsinki",
+        new Date("2026-08-05T16:00:00.000Z"),
+        new Date("2026-08-05T18:30:00.000Z"),
+        "en",
+        referenceDate,
+      ),
+    ).toBe("Wed 5 Aug · 19:00 – 21:30");
+  });
+
+  it("shows both dates when the range crosses midnight", () => {
+    expect(
+      formatZonedDateTimeRange(
+        "Europe/Helsinki",
+        new Date("2026-08-05T20:00:00.000Z"),
+        new Date("2026-08-05T22:00:00.000Z"),
+        "en",
+        referenceDate,
+      ),
+    ).toBe("Wed 5 Aug 23:00 – Thu 6 Aug 01:00");
+  });
+
+  it("includes the year when the event is from another year", () => {
+    expect(
+      formatZonedDateTimeRange(
+        "Europe/Helsinki",
+        new Date("2025-12-20T11:30:00.000Z"),
+        null,
+        "en",
+        referenceDate,
+      ),
+    ).toBe("Sat 20 Dec 2025 · 13:30");
   });
 });
 
