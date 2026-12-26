@@ -11,6 +11,7 @@ import {
   appShellMobileTitle,
   athleteEventIdFromPath,
   expectsMobileHeaderDetail,
+  isAthleteOnboardingPath,
   isOnboardingChat,
   onboardingHeaderCaption,
   pendingInvitesMenuButtonLabel,
@@ -50,6 +51,48 @@ function MobileHeaderDetailSkeleton() {
   );
 }
 
+function athleteNameFromPath(pathname: string, athletes: Athlete[]): string {
+  const athleteId = activeAthleteIdFromPath(pathname);
+  return athletes.find((athlete) => athlete.id === athleteId)?.name.trim() ?? "";
+}
+
+function MobileHeaderCaption({ children }: { children: ReactNode }) {
+  return <p className="mt-px truncate text-xs leading-tight text-zinc-500">{children}</p>;
+}
+
+function MobileHeaderFallback({
+  pathname,
+  locale,
+  athletes,
+}: {
+  pathname: string;
+  locale: AppLocale;
+  athletes: Athlete[];
+}) {
+  const title = appShellMobileTitle(pathname, locale);
+
+  if (expectsMobileHeaderDetail(pathname)) {
+    return (
+      <MobileHeaderStack title={title}>
+        <MobileHeaderDetailSkeleton />
+      </MobileHeaderStack>
+    );
+  }
+
+  const athleteName = isAthleteOnboardingPath(pathname)
+    ? athleteNameFromPath(pathname, athletes)
+    : "";
+  if (athleteName) {
+    return (
+      <MobileHeaderStack title={title}>
+        <MobileHeaderCaption>{athleteName}</MobileHeaderCaption>
+      </MobileHeaderStack>
+    );
+  }
+
+  return <p className={mobileHeaderTitleClassName}>{title}</p>;
+}
+
 function MobileHeaderTitle({
   pathname,
   locale,
@@ -63,40 +106,53 @@ function MobileHeaderTitle({
   const title = appShellMobileTitle(pathname, locale);
   const detail = useMobileHeaderDetail();
 
-  if (!isOnboardingChat(pathname, onboardingAthleteId)) {
-    if (expectsMobileHeaderDetail(pathname) && !detail) {
-      return (
-        <MobileHeaderStack title={title}>
-          <MobileHeaderDetailSkeleton />
-        </MobileHeaderStack>
-      );
-    }
+  if (isOnboardingChat(pathname, onboardingAthleteId)) {
+    return (
+      <MobileHeaderStack title={title}>
+        <MobileHeaderCaption>
+          {onboardingHeaderCaption(athletes, onboardingAthleteId, locale)}
+        </MobileHeaderCaption>
+      </MobileHeaderStack>
+    );
+  }
 
-    if (!detail?.date) {
+  if (isAthleteOnboardingPath(pathname)) {
+    const athleteName = athleteNameFromPath(pathname, athletes);
+    if (!athleteName) {
       return <p className={mobileHeaderTitleClassName}>{title}</p>;
     }
 
     return (
       <MobileHeaderStack title={title}>
-        <div className="mt-px flex min-w-0 items-center gap-2">
-          <p className="truncate text-xs tracking-wide text-zinc-500">{detail.date}</p>
-          {detail.status ? (
-            <span
-              className={`inline-flex h-4 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-medium leading-none ${WEEKLY_JOB_STATUS_CHIP[detail.status]}`}
-            >
-              {getMessages(locale).reports.status[detail.status]}
-            </span>
-          ) : null}
-        </div>
+        <MobileHeaderCaption>{athleteName}</MobileHeaderCaption>
       </MobileHeaderStack>
     );
   }
 
+  if (expectsMobileHeaderDetail(pathname) && !detail) {
+    return (
+      <MobileHeaderStack title={title}>
+        <MobileHeaderDetailSkeleton />
+      </MobileHeaderStack>
+    );
+  }
+
+  if (!detail?.date) {
+    return <p className={mobileHeaderTitleClassName}>{title}</p>;
+  }
+
   return (
     <MobileHeaderStack title={title}>
-      <p className="mt-px truncate text-xs leading-tight text-zinc-500">
-        {onboardingHeaderCaption(athletes, onboardingAthleteId, locale)}
-      </p>
+      <div className="mt-px flex min-w-0 items-center gap-2">
+        <p className="truncate text-xs tracking-wide text-zinc-500">{detail.date}</p>
+        {detail.status ? (
+          <span
+            className={`inline-flex h-4 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-medium leading-none ${WEEKLY_JOB_STATUS_CHIP[detail.status]}`}
+          >
+            {getMessages(locale).reports.status[detail.status]}
+          </span>
+        ) : null}
+      </div>
     </MobileHeaderStack>
   );
 }
@@ -230,15 +286,7 @@ export function AppShellClient({
               </button>
               <Suspense
                 fallback={
-                  expectsMobileHeaderDetail(pathname) ? (
-                    <MobileHeaderStack title={appShellMobileTitle(pathname, locale)}>
-                      <MobileHeaderDetailSkeleton />
-                    </MobileHeaderStack>
-                  ) : (
-                    <p className={mobileHeaderTitleClassName}>
-                      {appShellMobileTitle(pathname, locale)}
-                    </p>
-                  )
+                  <MobileHeaderFallback pathname={pathname} locale={locale} athletes={athletes} />
                 }
               >
                 <MobileHeaderTitle pathname={pathname} locale={locale} athletes={athletes} />

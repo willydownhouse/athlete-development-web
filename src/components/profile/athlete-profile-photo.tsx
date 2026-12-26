@@ -8,6 +8,7 @@ import {
   deleteAthleteMediaAction,
   getAthleteMediaAction,
 } from "@/app/(authenticated)/athlete/[athleteId]/profile/actions";
+import { athleteInitials } from "@/components/dashboard/athlete-meta";
 import { EventActionMenu } from "@/components/dashboard/event-action-menu";
 import {
   ATHLETE_MEDIA_STATUS_POLL_MS,
@@ -16,8 +17,10 @@ import {
   profileUploadFailureAction,
   shouldPollAthleteMedia,
 } from "@/lib/athlete-media";
+import { athleteMediaAvatarUrl } from "@/lib/athlete-media-content";
 import { useAppLocale } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
+import { roundedTileClassName } from "@/lib/rounded-tile";
 import type { AthleteMediaItem } from "@/lib/types";
 
 type AthleteProfilePhotoProps = {
@@ -57,7 +60,8 @@ export function AthleteProfilePhoto({
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const readyContentUrl = media?.status === "ready" && media.contentUrl ? media.contentUrl : null;
+  const readyContentUrl =
+    media?.status === "ready" && media.contentUrl ? athleteMediaAvatarUrl(media.contentUrl) : null;
   const displaySrc = localPreviewUrl ?? readyContentUrl;
   const canChange = !busy && !removing;
   const canRemove = media?.status === "ready" && !busy;
@@ -284,7 +288,7 @@ export function AthleteProfilePhoto({
   }
 
   return (
-    <div className="col-start-1 row-start-2 w-full px-4 pt-5 sm:px-5 lg:w-56 lg:shrink-0 lg:p-0">
+    <div className="shrink-0">
       <EventActionMenu
         aria-label={messages.profile.photoAlt(athleteName)}
         items={[
@@ -307,17 +311,14 @@ export function AthleteProfilePhoto({
             separatorBefore: true,
           },
         ]}
-        triggerClassName="relative flex aspect-[3/4] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg border-0 bg-[#2a2f38] p-0 text-2xl font-semibold text-white"
+        triggerClassName={`relative flex h-14 w-14 cursor-pointer items-center justify-center overflow-hidden border-0 bg-[#2a2f38] p-0 text-sm font-semibold text-white ${roundedTileClassName}`}
       >
         {displaySrc ? (
           // Same-origin contentUrl is proxied by Next.js with cache headers.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={displaySrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
-          <span className="flex flex-col items-center gap-1.5 text-sm font-medium text-zinc-300">
-            <CameraIcon />
-            {messages.profile.addPhoto}
-          </span>
+          athleteInitials(athleteName)
         )}
         {busy ? (
           <div
@@ -326,7 +327,7 @@ export function AthleteProfilePhoto({
             aria-live="polite"
           >
             <span
-              className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white"
+              className="h-6 w-6 animate-spin rounded-full border-2 border-white/30 border-t-white"
               aria-hidden="true"
             />
             <span className="sr-only">{messages.common.processing}</span>
@@ -342,27 +343,7 @@ export function AthleteProfilePhoto({
           void handleFileChange(event);
         }}
       />
-      {error ? <p className="mt-2 text-xs text-red-400">{error}</p> : null}
+      {error ? <p className="mt-1 w-48 text-xs text-red-400">{error}</p> : null}
     </div>
-  );
-}
-
-function CameraIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M7.1 5.6 8.1 4.2h3.8l1 1.4h2.6a1.2 1.2 0 0 1 1.2 1.2v7.4a1.2 1.2 0 0 1-1.2 1.2H4.5a1.2 1.2 0 0 1-1.2-1.2V6.8a1.2 1.2 0 0 1 1.2-1.2h2.6Z"
-      />
-      <circle cx="10" cy="10.4" r="2.15" />
-    </svg>
   );
 }

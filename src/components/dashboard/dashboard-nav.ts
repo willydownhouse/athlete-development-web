@@ -73,6 +73,10 @@ export function athleteProfileHref(athleteId: string): string {
   return `/athlete/${encodeURIComponent(athleteId)}/profile`;
 }
 
+export function athleteOnboardingHref(athleteId: string): string {
+  return `/athlete/${encodeURIComponent(athleteId)}/onboarding`;
+}
+
 export function athleteSettingsHref(athleteId: string): string {
   return `/athlete/${encodeURIComponent(athleteId)}/settings`;
 }
@@ -205,6 +209,10 @@ export function isOnboardingPath(pathname: string): boolean {
   return pathname === "/onboarding" || pathname.startsWith("/onboarding/");
 }
 
+export function isAthleteOnboardingPath(pathname: string): boolean {
+  return /^\/athlete\/[^/]+\/onboarding\/?$/.test(pathname);
+}
+
 export function appShellMobileTitle(
   pathname: string,
   locale: AppLocale = DEFAULT_APP_LOCALE,
@@ -245,6 +253,10 @@ export function appShellMobileTitle(
 
   if (/^\/athlete\/[^/]+\/profile\/?$/.test(pathname)) {
     return messages.nav.profile;
+  }
+
+  if (isAthleteOnboardingPath(pathname)) {
+    return messages.nav.onboarding;
   }
 
   if (/^\/athlete\/[^/]+\/settings\/?$/.test(pathname)) {

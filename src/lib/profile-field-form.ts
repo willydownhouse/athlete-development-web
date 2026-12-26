@@ -3,6 +3,28 @@ import type { AthleteProfileField, AthleteProfileFieldUpdate } from "@/lib/types
 const CONTROL_PREFIX = "profileField:";
 const SAVED_PREFIX = "profileFieldSaved:";
 
+export function profileFieldDisplayValue(
+  field: AthleteProfileField,
+  labels: { yes: string; no: string },
+): string {
+  const value = profileFieldInputValue(field);
+
+  if (!value) {
+    return "-";
+  }
+
+  const option = field.options?.find((entry) => entry.value === value);
+  if (option) {
+    return option.name;
+  }
+
+  if (field.valueType === "boolean") {
+    return value === "true" ? labels.yes : labels.no;
+  }
+
+  return value;
+}
+
 export function profileFieldInputValue(field: AthleteProfileField): string {
   if (!field.value) {
     return "";

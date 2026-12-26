@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { profileFieldInputValue, readChangedProfileFieldValues } from "./profile-field-form";
+import {
+  profileFieldDisplayValue,
+  profileFieldInputValue,
+  readChangedProfileFieldValues,
+} from "./profile-field-form";
 import type { AthleteProfileField } from "./types";
 
 const position: AthleteProfileField = {
@@ -18,6 +22,10 @@ const position: AthleteProfileField = {
 describe("profile field form values", () => {
   it("shows an empty answer and a numeric year without trailing zeros", () => {
     expect(profileFieldInputValue({ ...position, value: null })).toBe("");
+    expect(profileFieldDisplayValue({ ...position, value: null }, { yes: "Yes", no: "No" })).toBe(
+      "-",
+    );
+    expect(profileFieldDisplayValue(position, { yes: "Yes", no: "No" })).toBe("Forward");
     expect(
       profileFieldInputValue({
         ...position,
