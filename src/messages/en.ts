@@ -307,6 +307,7 @@ export const en = {
     },
     startInterview: "Open interview",
     updateInterview: "Update interview",
+    interviewParentOnly: "A parent can complete this interview.",
     weeklyReport: "Weekly report",
     monthlyReport: "Monthly report",
     allReports: "All reports",

@@ -51,10 +51,6 @@ export default async function AthleteOnboardingPage({ params }: AthleteOnboardin
     selectedAthlete.dateOfBirth,
   );
 
-  if (!summary && !canStart) {
-    redirect(athleteProfileHref(selectedAthlete.id));
-  }
-
   const updatedAtLabel = summary
     ? formatSummaryUpdatedAt(summary.updatedAt, timeZone, locale)
     : null;
@@ -87,9 +83,16 @@ export default async function AthleteOnboardingPage({ params }: AthleteOnboardin
             {summary.text}
           </p>
         ) : (
-          <p className="text-sm leading-6 text-zinc-300">
-            {messages.dashboard.interviewPendingBody(selectedAthlete.name)}
-          </p>
+          <>
+            <p className="text-sm leading-6 text-zinc-300">
+              {messages.dashboard.interviewPendingBody(selectedAthlete.name)}
+            </p>
+            {canStart ? null : (
+              <p className="mt-3 text-sm leading-6 text-zinc-400">
+                {messages.profile.interviewParentOnly}
+              </p>
+            )}
+          </>
         )}
       </section>
       {canStart ? (

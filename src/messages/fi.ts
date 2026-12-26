@@ -314,6 +314,7 @@ export const fi = {
     },
     startInterview: "Avaa haastattelu",
     updateInterview: "Päivitä haastattelu",
+    interviewParentOnly: "Vanhempi voi tehdä tämän haastattelun.",
     weeklyReport: "Viikkoraportti",
     monthlyReport: "Kuukausiraportti",
     allReports: "Kaikki raportit",
