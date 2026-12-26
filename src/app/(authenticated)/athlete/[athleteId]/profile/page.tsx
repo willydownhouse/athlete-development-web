@@ -8,10 +8,10 @@ import { BackLink } from "@/components/dashboard/back-link";
 import {
   athleteCalendarHref,
   athleteEventsHref,
+  athleteOnboardingHref,
   athleteReportsHref,
   athleteSettingsHref,
   dashboardHref,
-  onboardingInterviewHref,
 } from "@/components/dashboard/dashboard-nav";
 import { AthleteProfileForm } from "@/components/profile/athlete-profile-form";
 import { ProfileGoalsSection } from "@/components/profile/profile-goals-section";
@@ -136,7 +136,7 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
         <AthleteNavLinkList className={showOnboarding ? undefined : "lg:hidden"}>
           {showOnboarding ? (
             <AthleteNavLink
-              href={onboardingInterviewHref(selectedAthlete.id)}
+              href={athleteOnboardingHref(selectedAthlete.id)}
               label={messages.profile.onboarding}
               hint={messages.profile.onboardingHint}
               icon="onboarding"

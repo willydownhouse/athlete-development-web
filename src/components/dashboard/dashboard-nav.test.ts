@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   athleteEventIdFromPath,
   athleteMonthlyReportHref,
+  athleteOnboardingHref,
   athleteReportsHref,
   athleteSettingsHref,
   athleteSummarySettingsHref,
@@ -19,6 +20,7 @@ import {
   isOnboardingChat,
   onboardingHeaderCaption,
   isInvitesPath,
+  isAthleteOnboardingPath,
   isOnboardingPath,
   isUsagePath,
   pendingInvitesMenuButtonLabel,
@@ -186,6 +188,25 @@ describe("profile nav", () => {
   it("uses Profile as the mobile title", () => {
     expect(appShellMobileTitle("/athlete/ath-1/profile")).toBe("Profile");
     expect(appShellMobileTitle("/athlete/ath-1/profile", "fi")).toBe("Profiili");
+  });
+});
+
+describe("athlete onboarding nav", () => {
+  it("opens the athlete onboarding page", () => {
+    expect(athleteOnboardingHref("ath-1")).toBe("/athlete/ath-1/onboarding");
+    expect(athleteOnboardingHref("ath/1")).toBe("/athlete/ath%2F1/onboarding");
+  });
+
+  it("uses Onboarding as the mobile title", () => {
+    expect(appShellMobileTitle("/athlete/ath-1/onboarding")).toBe("Onboarding");
+    expect(appShellMobileTitle("/athlete/ath-1/onboarding", "fi")).toBe("Onboarding");
+  });
+
+  it("treats the athlete onboarding page separately from add athlete", () => {
+    expect(isAthleteOnboardingPath("/athlete/ath-1/onboarding")).toBe(true);
+    expect(isAthleteOnboardingPath("/athlete/ath-1/onboarding/")).toBe(true);
+    expect(isAthleteOnboardingPath("/onboarding")).toBe(false);
+    expect(isAthleteOnboardingPath("/athlete/ath-1/profile")).toBe(false);
   });
 });
 
