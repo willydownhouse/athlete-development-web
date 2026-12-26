@@ -17,17 +17,9 @@ import { AthleteProfileForm } from "@/components/profile/athlete-profile-form";
 import { ProfileGoalsSection } from "@/components/profile/profile-goals-section";
 import { AthleteProfilePhoto } from "@/components/profile/athlete-profile-photo";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
-import {
-  fetchAthleteGoals,
-  fetchAthleteOnboardingSummary,
-  fetchAthleteProfileFields,
-} from "@/lib/api";
+import { fetchAthleteGoals, fetchAthleteProfileFields } from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
-import {
-  canGenerateWeeklyReport,
-  canStartOnboardingInterview,
-  dateOnlyInputValue,
-} from "@/lib/date-of-birth";
+import { canGenerateWeeklyReport, dateOnlyInputValue } from "@/lib/date-of-birth";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getMessages } from "@/lib/messages";
 import { loadAthleteProfileMedia } from "@/lib/load-athlete-profile-media";
@@ -52,11 +44,10 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
     redirect("/dashboard");
   }
 
-  const [profileMedia, profileFields, goals, onboardingSummary] = await Promise.all([
+  const [profileMedia, profileFields, goals] = await Promise.all([
     loadAthleteProfileMedia(token, selectedAthlete.id),
     fetchAthleteProfileFields(token, selectedAthlete.id, locale),
     fetchAthleteGoals(token, selectedAthlete.id),
-    fetchAthleteOnboardingSummary(token, selectedAthlete.id),
   ]);
   const messages = getMessages(locale);
 
@@ -65,9 +56,6 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
     selectedAthlete.relationshipToAthlete,
     selectedAthlete.dateOfBirth,
   );
-  const showOnboarding =
-    onboardingSummary !== null ||
-    canStartOnboardingInterview(selectedAthlete.relationshipToAthlete, selectedAthlete.dateOfBirth);
   const calendarHref = athleteCalendarHref(selectedAthlete.id);
   const reportsHref = athleteReportsHref(selectedAthlete.id);
   const ageGroup = ageGroupFromDateOfBirth(selectedAthlete.dateOfBirth);
@@ -133,15 +121,13 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
 
         <ProfileGoalsSection athleteId={selectedAthlete.id} goals={goals} />
 
-        <AthleteNavLinkList className={showOnboarding ? undefined : "lg:hidden"}>
-          {showOnboarding ? (
-            <AthleteNavLink
-              href={athleteOnboardingHref(selectedAthlete.id)}
-              label={messages.profile.onboarding}
-              hint={messages.profile.onboardingHint}
-              icon="onboarding"
-            />
-          ) : null}
+        <AthleteNavLinkList>
+          <AthleteNavLink
+            href={athleteOnboardingHref(selectedAthlete.id)}
+            label={messages.profile.onboarding}
+            hint={messages.profile.onboardingHint}
+            icon="onboarding"
+          />
           <AthleteNavLink
             href={athleteEventsHref(selectedAthlete.id)}
             label={messages.nav.history}

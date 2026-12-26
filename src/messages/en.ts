@@ -235,8 +235,8 @@ export const en = {
       [
         "Hey — I'm Toby. 🙂",
         name
-          ? `Let's get to know ${name}. In this short interview, I'd like to learn the background, goals ahead, what a normal week looks like, and other hobbies. From this interview I'll write a summary, and that becomes the starting point for the athlete's profile and development history. You can always see the summary on the athlete's profile page.`
-          : "Let's get to know this athlete. In this short interview, I'd like to learn the background, goals ahead, what a normal week looks like, and other hobbies. From this interview I'll write a summary, and that becomes the starting point for the athlete's profile and development history. You can always see the summary on the athlete's profile page.",
+          ? `Let's get to know ${name}. In this short interview, I'd like to learn the background, goals ahead, what a normal week looks like, and other hobbies. From this interview I'll write a summary, and that becomes the starting point for the athlete's profile and development history. You can always open the summary from the athlete's profile.`
+          : "Let's get to know this athlete. In this short interview, I'd like to learn the background, goals ahead, what a normal week looks like, and other hobbies. From this interview I'll write a summary, and that becomes the starting point for the athlete's profile and development history. You can always open the summary from the athlete's profile.",
         "From this interview I can also create three kinds of goals: near-term, this season, and long-term. You can see them on the timeline and on the athlete's profile page. Goals matter, because I'll always compare your training to them in the future when I write weekly, monthly, and season reports.",
         "You can also tell me things I might not think to ask, if you feel they could be useful later when I help you.",
         "At the end, I'll summarize what I understood. I'll only save it after you confirm that it sounds right, or tell me what you want to change or add.",

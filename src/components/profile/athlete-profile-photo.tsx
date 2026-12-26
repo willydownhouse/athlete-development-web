@@ -288,7 +288,7 @@ export function AthleteProfilePhoto({
   }
 
   return (
-    <div className="relative shrink-0">
+    <div className="shrink-0">
       <EventActionMenu
         aria-label={messages.profile.photoAlt(athleteName)}
         items={[
@@ -343,9 +343,7 @@ export function AthleteProfilePhoto({
           void handleFileChange(event);
         }}
       />
-      {error ? (
-        <p className="absolute left-0 top-full z-10 mt-1 w-48 text-xs text-red-400">{error}</p>
-      ) : null}
+      {error ? <p className="mt-1 w-48 text-xs text-red-400">{error}</p> : null}
     </div>
   );
 }

@@ -241,8 +241,8 @@ export const fi = {
       [
         "Hei — olen Toby. 🙂",
         name
-          ? `Tutustutaan urheilijaan ${name}. Tässä lyhyessä haastattelussa haluaisin kuulla taustasta, tulevista tavoitteista, tavallisesta viikosta ja muista harrastuksista. Haastattelun pohjalta luon yhteenvedon, ja se on lähtökohta urheilijan profiilille ja kehityshistorialle. Yhteenvedon näet aina urheilijan profiilisivulla.`
-          : "Tutustutaan tähän urheilijaan. Tässä lyhyessä haastattelussa haluaisin kuulla taustasta, tulevista tavoitteista, tavallisesta viikosta ja muista harrastuksista. Haastattelun pohjalta luon yhteenvedon, ja se on lähtökohta urheilijan profiilille ja kehityshistorialle. Yhteenvedon näet aina urheilijan profiilisivulla.",
+          ? `Tutustutaan urheilijaan ${name}. Tässä lyhyessä haastattelussa haluaisin kuulla taustasta, tulevista tavoitteista, tavallisesta viikosta ja muista harrastuksista. Haastattelun pohjalta luon yhteenvedon, ja se on lähtökohta urheilijan profiilille ja kehityshistorialle. Yhteenvedon voit aina avata urheilijan profiilista.`
+          : "Tutustutaan tähän urheilijaan. Tässä lyhyessä haastattelussa haluaisin kuulla taustasta, tulevista tavoitteista, tavallisesta viikosta ja muista harrastuksista. Haastattelun pohjalta luon yhteenvedon, ja se on lähtökohta urheilijan profiilille ja kehityshistorialle. Yhteenvedon voit aina avata urheilijan profiilista.",
         "Tästä haastattelusta voin myös luoda lyhyen aikavälin, tämän kauden ja pitkän aikavälin tavoitteita. Näet ne aikajanalla ja urheilijan profiilisivulla. Tavoitteet ovat tärkeitä, koska tulen aina vertaamaan harjoitteluasi niihin tulevaisuudessa, kun laadin viikko-, kuukausi- ja kausiraportteja.",
         "Voit myös kertoa asioita, joita en välttämättä hoksaa kysyä, jos koet että niistä voi tulevaisuudessa olla hyötyä kun autan sinua.",
         "Lopuksi tiivistän ymmärtämäni. Tallennan tiedot vasta, kun vahvistat niiden olevan oikein tai kerrot, mitä haluat muuttaa tai lisätä.",

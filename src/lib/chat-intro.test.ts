@@ -49,7 +49,7 @@ describe("chatOnboardingIntro", () => {
     expect(chatOnboardingIntro("Lisa")).toContain("what a normal week looks like");
     expect(chatOnboardingIntro("Lisa")).toContain("other hobbies");
     expect(chatOnboardingIntro("Lisa")).toContain(
-      "From this interview I'll write a summary, and that becomes the starting point for the athlete's profile and development history. You can always see the summary on the athlete's profile page.",
+      "From this interview I'll write a summary, and that becomes the starting point for the athlete's profile and development history. You can always open the summary from the athlete's profile.",
     );
     expect(chatOnboardingIntro("Lisa")).toContain(
       "only save it after you confirm that it sounds right, or tell me what you want to change or add",
@@ -67,7 +67,7 @@ describe("chatOnboardingIntro", () => {
     expect(chatOnboardingIntro("Lisa", "fi")).toContain("tavallisesta viikosta");
     expect(chatOnboardingIntro("Lisa", "fi")).toContain("muista harrastuksista");
     expect(chatOnboardingIntro("Lisa", "fi")).toContain(
-      "Haastattelun pohjalta luon yhteenvedon, ja se on lähtökohta urheilijan profiilille ja kehityshistorialle. Yhteenvedon näet aina urheilijan profiilisivulla.",
+      "Haastattelun pohjalta luon yhteenvedon, ja se on lähtökohta urheilijan profiilille ja kehityshistorialle. Yhteenvedon voit aina avata urheilijan profiilista.",
     );
     expect(chatOnboardingIntro("Lisa", "fi")).toContain(
       "kun vahvistat niiden olevan oikein tai kerrot, mitä haluat muuttaa tai lisätä",

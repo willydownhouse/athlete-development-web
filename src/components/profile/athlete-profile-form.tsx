@@ -60,6 +60,7 @@ export function AthleteProfileForm({
   profileFields,
 }: AthleteProfileFormProps) {
   const [state, formAction] = useActionState(updateAthleteProfileAction, initialState);
+  const [submittedState, setSubmittedState] = useState(state);
   const [editing, setEditing] = useState(false);
   const [saveSubmitted, setSaveSubmitted] = useState(false);
   const [savedValues, setSavedValues] = useState({ name, dateOfBirth });
@@ -98,17 +99,25 @@ export function AthleteProfileForm({
     (canChangeDateOfBirth && dateOfBirthValue !== savedValues.dateOfBirth) ||
     fieldsDirty;
 
-  if (saveSubmitted && state.error) {
+  const saveResult = saveSubmitted && state !== submittedState ? state : null;
+
+  if (saveResult?.error) {
     setSaveSubmitted(false);
   }
 
-  if (saveSubmitted && state.success && !isDirty) {
+  if (saveResult?.success && !isDirty) {
     setSaveSubmitted(false);
     setEditing(false);
   }
 
   function startEditing() {
+    setSubmittedState(state);
     setEditing(true);
+  }
+
+  function handleSaveSubmit() {
+    setSubmittedState(state);
+    setSaveSubmitted(true);
   }
 
   function cancelEditing() {
@@ -153,16 +162,15 @@ export function AthleteProfileForm({
       </div>
 
       {editing ? (
-        <form
-          action={formAction}
-          onSubmit={() => setSaveSubmitted(true)}
-          className="mt-4 space-y-5"
-        >
+        <form action={formAction} onSubmit={handleSaveSubmit} className="mt-4 space-y-5">
           <input type="hidden" name="athleteId" value={athleteId} />
           <input type="hidden" name="relationshipToAthlete" value={relationshipToAthlete} />
           <input type="hidden" name="savedDateOfBirth" value={dateOfBirth} />
           <input type="hidden" name="savedAthleteName" value={name} />
-          <FormMessage error={state.error} success={state.success} />
+          <FormMessage
+            error={state !== submittedState ? state.error : undefined}
+            success={state !== submittedState ? state.success : undefined}
+          />
 
           <div className="flex flex-col gap-1 text-sm lg:text-base">
             <span className="font-medium text-zinc-300">{messages.profile.sport}</span>
@@ -233,12 +241,12 @@ export function AthleteProfileForm({
         </form>
       ) : (
         <div>
-          {state.error || state.success ? (
-            <div className="mt-3">
-              <FormMessage error={state.error} success={state.success} />
-            </div>
-          ) : null}
           <div className="mt-4 grid grid-cols-2 gap-3">
+            <ProfileValueTile
+              label={messages.onboarding.athleteName}
+              value={savedValues.name.trim() || "-"}
+              onClick={startEditing}
+            />
             <ProfileValueTile
               label={messages.onboarding.dateOfBirth}
               value={dateOfBirthLabel}
