@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AthleteNavLink, AthleteNavLinkList } from "@/components/athlete-nav-link-list";
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import {
   athleteAccessHref,
@@ -45,12 +46,14 @@ export default async function AthleteSettingsPage({ params }: AthleteSettingsPag
           href: athleteAccessHref(selectedAthlete.id),
           label: messages.nav.access,
           hint: messages.settings.accessHint,
+          icon: "access" as const,
         }
       : null,
     {
       href: athleteSummarySettingsHref(selectedAthlete.id),
       label: messages.summarySettings.title,
       hint: messages.settings.summariesHint,
+      icon: "reports" as const,
     },
   ].filter((row) => row !== null);
 
@@ -68,37 +71,18 @@ export default async function AthleteSettingsPage({ params }: AthleteSettingsPag
       </h1>
       <p className="mt-4 text-sm text-zinc-400 lg:mt-2">{messages.settings.pageHint}</p>
 
-      <nav className="mt-6 overflow-hidden rounded-2xl bg-[#171b22]">
+      <AthleteNavLinkList>
         {rows.map((row) => (
-          <Link
+          <AthleteNavLink
             key={row.href}
             href={row.href}
-            className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-4 first:border-t-0 sm:px-5"
-          >
-            <span>
-              <span className="block text-sm font-medium text-white">{row.label}</span>
-              <span className="mt-1 block text-sm text-zinc-400">{row.hint}</span>
-            </span>
-            <ChevronIcon />
-          </Link>
+            label={row.label}
+            hint={row.hint}
+            icon={row.icon}
+          />
         ))}
-      </nav>
+      </AthleteNavLinkList>
       <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
     </div>
-  );
-}
-
-function ChevronIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      className="h-4 w-4 shrink-0 text-zinc-500"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="m8 5 5 5-5 5" />
-    </svg>
   );
 }

@@ -296,8 +296,10 @@ export const en = {
     photoProcessingFailed: "Photo processing failed.",
     onboarding: "Onboarding",
     summaryUpdated: (when: string) => `Updated ${when}`,
+    onboardingHint: "Onboarding interview summary.",
     goals: "Goals",
-    historyHint: "Search this athlete's past events. You can ask Toby the same thing.",
+    historyHint: "This athlete's past events.",
+    settingsHint: "Access and report settings.",
     goalTypes: {
       near: "Near-term",
       season: "This season",

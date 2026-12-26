@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AthleteNavLink, AthleteNavLinkList } from "@/components/athlete-nav-link-list";
+import { ageGroupFromDateOfBirth } from "@/components/dashboard/athlete-meta";
 import { AthleteSectionBottomNav } from "@/components/dashboard/athlete-section-bottom-nav";
 import { BackLink } from "@/components/dashboard/back-link";
 import {
@@ -9,15 +11,23 @@ import {
   athleteReportsHref,
   athleteSettingsHref,
   dashboardHref,
+  onboardingInterviewHref,
 } from "@/components/dashboard/dashboard-nav";
 import { AthleteProfileForm } from "@/components/profile/athlete-profile-form";
 import { ProfileGoalsSection } from "@/components/profile/profile-goals-section";
-import { ProfileOnboardingSection } from "@/components/profile/profile-onboarding-section";
 import { AthleteProfilePhoto } from "@/components/profile/athlete-profile-photo";
 import { loadAccessibleAthlete } from "@/lib/accessible-athlete";
-import { fetchAthleteGoals, fetchAthleteProfileFields } from "@/lib/api";
+import {
+  fetchAthleteGoals,
+  fetchAthleteOnboardingSummary,
+  fetchAthleteProfileFields,
+} from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
-import { canGenerateWeeklyReport, dateOnlyInputValue } from "@/lib/date-of-birth";
+import {
+  canGenerateWeeklyReport,
+  canStartOnboardingInterview,
+  dateOnlyInputValue,
+} from "@/lib/date-of-birth";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getMessages } from "@/lib/messages";
 import { loadAthleteProfileMedia } from "@/lib/load-athlete-profile-media";
@@ -42,10 +52,11 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
     redirect("/dashboard");
   }
 
-  const [profileMedia, profileFields, goals] = await Promise.all([
+  const [profileMedia, profileFields, goals, onboardingSummary] = await Promise.all([
     loadAthleteProfileMedia(token, selectedAthlete.id),
     fetchAthleteProfileFields(token, selectedAthlete.id, locale),
     fetchAthleteGoals(token, selectedAthlete.id),
+    fetchAthleteOnboardingSummary(token, selectedAthlete.id),
   ]);
   const messages = getMessages(locale);
 
@@ -54,117 +65,102 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
     selectedAthlete.relationshipToAthlete,
     selectedAthlete.dateOfBirth,
   );
+  const showOnboarding =
+    onboardingSummary !== null ||
+    canStartOnboardingInterview(selectedAthlete.relationshipToAthlete, selectedAthlete.dateOfBirth);
   const calendarHref = athleteCalendarHref(selectedAthlete.id);
   const reportsHref = athleteReportsHref(selectedAthlete.id);
+  const ageGroup = ageGroupFromDateOfBirth(selectedAthlete.dateOfBirth);
+  const headerMeta = [selectedAthlete.focusSport.name, ageGroup].filter(Boolean).join(" · ");
 
   return (
     <>
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-6 pb-24 sm:px-6 lg:max-w-3xl lg:px-10 lg:pb-6">
         <BackLink desktopOnly fallbackHref={dashboardHref(selectedAthlete.id)} />
 
-        <div className="flex items-center justify-between gap-3 lg:mt-4">
-          <h1 className="text-2xl font-semibold tracking-tight text-white max-lg:sr-only">
-            {messages.nav.profile}
-          </h1>
-          <nav className="flex shrink-0 items-center gap-3 max-lg:ml-auto">
-            <Link
-              href={calendarHref}
-              className="text-sm font-medium text-zinc-300 transition hover:text-white max-lg:hidden"
-            >
-              {messages.nav.calendar}
-            </Link>
-            <Link
-              href={reportsHref}
-              className="text-sm font-medium text-zinc-300 transition hover:text-white max-lg:hidden"
-            >
-              {messages.nav.reports}
-            </Link>
-            <Link
-              href={athleteEventsHref(selectedAthlete.id)}
-              className="text-sm font-medium text-zinc-300 transition hover:text-white max-lg:hidden"
-            >
-              {messages.nav.history}
-            </Link>
-            {showSettings ? (
-              <Link
-                href={athleteSettingsHref(selectedAthlete.id)}
-                className="text-sm font-medium text-zinc-300 transition hover:text-white max-lg:hidden"
-              >
-                {messages.nav.settings}
-              </Link>
-            ) : null}
-          </nav>
-        </div>
-
-        <section className="relative grid lg:mt-6 lg:flex lg:items-start lg:gap-8 lg:rounded-2xl lg:bg-[#171b22] lg:px-5 lg:py-5">
-          <div
-            aria-hidden="true"
-            className="col-start-1 row-start-2 row-span-2 rounded-2xl bg-[#171b22] lg:hidden"
-          />
-          <AthleteProfilePhoto
-            athleteId={selectedAthlete.id}
-            athleteName={selectedAthlete.name}
-            initialMedia={profileMedia}
-          />
-
-          <div className="col-start-1 row-start-3 mt-6 min-w-0 flex-1 px-4 pb-5 sm:px-5 lg:mt-0 lg:p-0 lg:pr-12">
-            <AthleteProfileForm
+        <header className="lg:mt-4">
+          <div className="flex items-center gap-3">
+            <AthleteProfilePhoto
               athleteId={selectedAthlete.id}
-              name={selectedAthlete.name}
-              dateOfBirth={dateOfBirth}
-              focusSportName={selectedAthlete.focusSport.name}
-              relationshipToAthlete={selectedAthlete.relationshipToAthlete}
-              profileFields={profileFields}
+              athleteName={selectedAthlete.name}
+              initialMedia={profileMedia}
             />
+            <h1 className="min-w-0 truncate text-3xl font-semibold tracking-tight text-white">
+              {selectedAthlete.name}
+            </h1>
           </div>
-        </section>
+          <div className="mt-1 flex items-center justify-between gap-3 text-sm text-zinc-400">
+            <p className="min-w-0 truncate">{headerMeta}</p>
+            <nav className="hidden shrink-0 items-center gap-3 lg:flex">
+              <Link
+                href={calendarHref}
+                className="text-sm font-medium text-zinc-300 transition hover:text-white"
+              >
+                {messages.nav.calendar}
+              </Link>
+              <Link
+                href={reportsHref}
+                className="text-sm font-medium text-zinc-300 transition hover:text-white"
+              >
+                {messages.nav.reports}
+              </Link>
+              <Link
+                href={athleteEventsHref(selectedAthlete.id)}
+                className="text-sm font-medium text-zinc-300 transition hover:text-white"
+              >
+                {messages.nav.history}
+              </Link>
+              {showSettings ? (
+                <Link
+                  href={athleteSettingsHref(selectedAthlete.id)}
+                  className="text-sm font-medium text-zinc-300 transition hover:text-white"
+                >
+                  {messages.nav.settings}
+                </Link>
+              ) : null}
+            </nav>
+          </div>
+        </header>
+
+        <AthleteProfileForm
+          athleteId={selectedAthlete.id}
+          name={selectedAthlete.name}
+          dateOfBirth={dateOfBirth}
+          focusSportName={selectedAthlete.focusSport.name}
+          relationshipToAthlete={selectedAthlete.relationshipToAthlete}
+          profileFields={profileFields}
+        />
 
         <ProfileGoalsSection athleteId={selectedAthlete.id} goals={goals} />
 
-        <ProfileOnboardingSection
-          athleteId={selectedAthlete.id}
-          relationshipToAthlete={selectedAthlete.relationshipToAthlete}
-          dateOfBirth={selectedAthlete.dateOfBirth}
-        />
-
-        <ProfileActionLink
-          href={athleteEventsHref(selectedAthlete.id)}
-          label={messages.nav.history}
-          hint={messages.profile.historyHint}
-        />
-        {showSettings ? (
-          <ProfileActionLink
-            href={athleteSettingsHref(selectedAthlete.id)}
-            label={messages.nav.settings}
-            hint={messages.settings.pageHint}
+        <AthleteNavLinkList className={showOnboarding ? undefined : "lg:hidden"}>
+          {showOnboarding ? (
+            <AthleteNavLink
+              href={onboardingInterviewHref(selectedAthlete.id)}
+              label={messages.profile.onboarding}
+              hint={messages.profile.onboardingHint}
+              icon="onboarding"
+            />
+          ) : null}
+          <AthleteNavLink
+            href={athleteEventsHref(selectedAthlete.id)}
+            label={messages.nav.history}
+            hint={messages.profile.historyHint}
+            icon="history"
+            className="lg:hidden"
           />
-        ) : null}
+          {showSettings ? (
+            <AthleteNavLink
+              href={athleteSettingsHref(selectedAthlete.id)}
+              label={messages.nav.settings}
+              hint={messages.profile.settingsHint}
+              icon="settings"
+              className="lg:hidden"
+            />
+          ) : null}
+        </AthleteNavLinkList>
       </div>
       <AthleteSectionBottomNav athlete={selectedAthlete} current="profile" />
     </>
-  );
-}
-
-function ProfileActionLink({ href, label, hint }: { href: string; label: string; hint: string }) {
-  return (
-    <Link
-      href={href}
-      className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-[#171b22] px-4 py-4 transition hover:bg-[#1c222c] sm:px-5 lg:hidden"
-    >
-      <span>
-        <span className="block text-sm font-medium text-white">{label}</span>
-        <span className="mt-1 block text-sm text-zinc-400">{hint}</span>
-      </span>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 20 20"
-        className="h-4 w-4 shrink-0 text-zinc-500"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" d="m8 5 5 5-5 5" />
-      </svg>
-    </Link>
   );
 }

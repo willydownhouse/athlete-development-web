@@ -303,8 +303,10 @@ export const fi = {
     photoProcessingFailed: "Kuvan käsittely epäonnistui.",
     onboarding: "Onboarding",
     summaryUpdated: (when: string) => `Päivitetty ${when}`,
+    onboardingHint: "Haastattelun yhteenveto.",
     goals: "Tavoitteet",
-    historyHint: "Etsi tämän urheilijan aiempia tapahtumia. Saman voi kysyä myös Tobylta.",
+    historyHint: "Urheilijan aiemmat tapahtumat.",
+    settingsHint: "Pääsy ja raporttiasetukset.",
     goalTypes: {
       near: "Lähiaika",
       season: "Tämä kausi",
@@ -533,7 +535,7 @@ export const fi = {
   },
   settings: {
     pageHint: "Valinnat siihen, miten tämä urheilijaprofiili toimii.",
-    accessHint: "Henkilöt, jotka voivat avata tämän urheilijan.",
+    accessHint: "Henkilöt, joilla on pääsy.",
     summariesHint: "Aikavyöhyke, kieli ja taso.",
   },
   summarySettings: {
