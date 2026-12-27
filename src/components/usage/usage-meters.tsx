@@ -3,7 +3,7 @@ import { loadMonthlyUsage } from "@/lib/load-monthly-usage";
 import type { AppLocale } from "@/lib/locale";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getMessages } from "@/lib/messages";
-import { formatUsagePercent, formatUsagePeriod } from "@/lib/usage-display";
+import { formatUsagePercent, formatUsagePeriod, formatUsageRenewalDate } from "@/lib/usage-display";
 import type { MonthlyUsage, MonthlyUsageMeter } from "@/lib/types";
 
 export function UsageMetersSkeleton() {
@@ -14,6 +14,7 @@ export function UsageMetersSkeleton() {
         <UsageBarSkeleton />
         <UsageBarSkeleton />
       </div>
+      <Skeleton className="mt-5 h-4 w-48" />
     </section>
   );
 }
@@ -72,6 +73,9 @@ async function UsageMetersCard({ usage }: { usage: MonthlyUsage }) {
           limitReachedMessage={messages.usage.limitReached}
         />
       </div>
+      <p className="mt-5 text-sm text-zinc-400">
+        {messages.usage.renewsOn(formatUsageRenewalDate(usage.periodEnd, locale))}
+      </p>
     </section>
   );
 }
@@ -90,7 +94,7 @@ function UsageMeter({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm font-medium text-white">{label}</p>
+        <p className="text-sm font-medium text-zinc-300">{label}</p>
         <p className="text-sm tabular-nums text-zinc-400">
           {formatUsagePercent(meter.percent, locale)}
         </p>

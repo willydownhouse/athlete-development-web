@@ -417,8 +417,9 @@ export const en = {
     free: "Free",
     upgrade: "Upgrade plan",
     thisMonth: "This month",
-    standard: "Chat",
+    standard: "Logging and questions",
     assistant: "Assistant and reports",
+    renewsOn: (date: string) => `Limits renew on ${date}.`,
     limitReached: "You've reached this month's usage limit.",
   },
   calendar: {
