@@ -30,6 +30,7 @@ import { groupEventTypes } from "@/lib/event-type-groups";
 import { useAppLocale } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
 import { type EventItemFormCatalog } from "@/lib/event-item-form";
+import { eventDatePickerToYear } from "@/lib/date-range";
 import { defaultCreateFormValues, eventToFormValues } from "@/lib/event-form-values";
 import { EVENT_DURATION_FIELDS } from "@/lib/event-metric-form";
 import { getZonedDateString, getZonedTimeString } from "@/lib/time-zone";
@@ -103,6 +104,7 @@ export function EventForm({
     ],
     [locale, messages.common.notSet],
   );
+  const eventDateToYear = eventDatePickerToYear();
   const values = useMemo(
     () =>
       event
@@ -309,6 +311,7 @@ export function EventForm({
                 : { defaultValue: values.eventDate, onChange: applyDate })}
               placeholder={messages.events.selectDate}
               className={inputClassName}
+              toYear={eventDateToYear}
             />
           </label>
 
@@ -366,6 +369,7 @@ export function EventForm({
                     defaultValue={endFieldsCleared ? "" : values.endDate}
                     placeholder={messages.events.selectDate}
                     className={inputClassName}
+                    toYear={eventDateToYear}
                   />
                 </label>
 

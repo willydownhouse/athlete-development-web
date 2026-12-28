@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { DatePickerInput } from "@/components/date-picker-input";
 import { Modal } from "@/components/ui/modal";
+import { nextYearDatePickerToYear } from "@/lib/date-range";
 import { useAppLocale } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
 import { getZonedDateString } from "@/lib/time-zone";
@@ -47,6 +48,7 @@ export function CopyEventsConfirmModal({
             onChange={setTargetDate}
             placeholder={messages.events.selectDate}
             className="w-full rounded-xl border border-white/10 bg-[#1c222c] px-3 py-2.5 text-sm text-white focus:border-[#9ec9e8] focus:outline-none focus:ring-2 focus:ring-[#9ec9e8]/20"
+            toYear={nextYearDatePickerToYear()}
           />
         </label>
 
