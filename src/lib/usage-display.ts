@@ -23,3 +23,15 @@ export function formatUsagePeriod(
 
   return formatted.charAt(0).toLocaleUpperCase(intlDateLocale(locale)) + formatted.slice(1);
 }
+
+export function formatUsageRenewalDate(
+  periodEndIso: string,
+  locale: AppLocale = DEFAULT_APP_LOCALE,
+): string {
+  return new Intl.DateTimeFormat(intlDateLocale(locale), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(periodEndIso));
+}

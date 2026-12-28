@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ChatMarkdown } from "@/components/chat/chat-markdown";
 import { EventItemsDisplay } from "@/components/dashboard/event-items/event-items-display";
 import { formatEventCategoryLabel, formatEventIntensityLabel } from "@/lib/enum-labels";
 import { eventShortLabel, eventTitle } from "@/lib/event-display";
@@ -12,11 +13,11 @@ import { useAppLocale } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
 import { eventIconClassName } from "@/lib/event-tone";
 import { roundedTileClassName } from "@/lib/rounded-tile";
-import { formatZonedTimeRange } from "@/lib/time-zone";
+import { formatZonedDateTimeRange } from "@/lib/time-zone";
 import type { Event } from "@/lib/types";
 
 function formatTimeRange(event: Event, timeZone: string, locale: AppLocale): string {
-  return formatZonedTimeRange(
+  return formatZonedDateTimeRange(
     timeZone,
     new Date(event.startedAt),
     event.endedAt ? new Date(event.endedAt) : null,
@@ -27,11 +28,12 @@ function formatTimeRange(event: Event, timeZone: string, locale: AppLocale): str
 type DetailFieldProps = {
   label: string;
   value: string;
+  className?: string;
 };
 
-function DetailField({ label, value }: DetailFieldProps) {
+function DetailField({ label, value, className }: DetailFieldProps) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${className ?? ""}`.trim()}>
       <dt className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">{label}</dt>
       <dd className="mt-1 text-sm text-zinc-200">{value}</dd>
     </div>
@@ -100,6 +102,7 @@ export function EventDetailCard({
         <DetailField
           label={messages.events.time}
           value={formatTimeRange(event, timeZone, locale)}
+          className="col-span-2"
         />
         {event.durationSeconds ? (
           <DetailField
@@ -124,9 +127,10 @@ export function EventDetailCard({
           <p className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">
             {messages.events.description}
           </p>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-200">
-            {event.description}
-          </p>
+          <ChatMarkdown
+            content={event.description}
+            className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-zinc-200"
+          />
         </div>
       ) : null}
 

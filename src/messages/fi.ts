@@ -424,6 +424,10 @@ export const fi = {
     currentPlan: "Nykyinen tilaus",
     free: "Ilmainen",
     upgrade: "Päivitä tilaus",
+    thisMonth: "Tämä kuukausi",
+    standard: "Kirjaukset ja kysymykset",
+    assistant: "Avustaja ja raportit",
+    renewsOn: (date: string) => `Rajat uusiutuvat ${date}.`,
     limitReached: "Olet saavuttanut tämän kuukauden käyttörajan.",
   },
   calendar: {

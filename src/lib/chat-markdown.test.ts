@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseChatMarkdown } from "./chat-markdown";
+import { markdownPlainText, parseChatMarkdown } from "./chat-markdown";
 
 describe("parseChatMarkdown", () => {
   it("treats **text** as bold", () => {
@@ -20,5 +20,12 @@ describe("parseChatMarkdown", () => {
 
   it("leaves unmatched asterisks as text", () => {
     expect(parseChatMarkdown("odota **vielä")).toEqual([{ type: "text", value: "odota **vielä" }]);
+  });
+});
+
+describe("markdownPlainText", () => {
+  it("removes bold and italic markers", () => {
+    expect(markdownPlainText("**Nilkan keinut** — 30 s/jalka")).toBe("Nilkan keinut — 30 s/jalka");
+    expect(markdownPlainText("tämä on *tärkeää*")).toBe("tämä on tärkeää");
   });
 });

@@ -1,3 +1,4 @@
+import { markdownPlainText } from "@/lib/chat-markdown";
 import { formatEventIntensityLabel } from "@/lib/enum-labels";
 import { formatDurationSeconds } from "@/lib/event-metric-display";
 import type { AppLocale } from "@/lib/locale";
@@ -65,7 +66,7 @@ export function eventDetail(event: Event, options: EventDetailOptions): string {
   }
 
   if (event.description) {
-    parts.push(truncateText(event.description, EVENT_LIST_NOTE_MAX_LENGTH));
+    parts.push(truncateText(markdownPlainText(event.description), EVENT_LIST_NOTE_MAX_LENGTH));
   }
 
   return parts.join(" · ");

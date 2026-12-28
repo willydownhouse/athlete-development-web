@@ -416,6 +416,10 @@ export const en = {
     currentPlan: "Current plan",
     free: "Free",
     upgrade: "Upgrade plan",
+    thisMonth: "This month",
+    standard: "Logging and questions",
+    assistant: "Assistant and reports",
+    renewsOn: (date: string) => `Limits renew on ${date}.`,
     limitReached: "You've reached this month's usage limit.",
   },
   calendar: {

@@ -41,6 +41,12 @@ export function parseChatMarkdown(input: string): ChatMarkdownSegment[] {
   return mergeAdjacentText(segments);
 }
 
+export function markdownPlainText(input: string): string {
+  return parseChatMarkdown(input)
+    .map((segment) => segment.value)
+    .join("");
+}
+
 function mergeAdjacentText(segments: ChatMarkdownSegment[]): ChatMarkdownSegment[] {
   const merged: ChatMarkdownSegment[] = [];
 
