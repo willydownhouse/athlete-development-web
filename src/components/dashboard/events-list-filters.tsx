@@ -8,6 +8,7 @@ import { FormMultiSelect } from "@/components/form/form-multi-select";
 import type { FormSelectGroup } from "@/components/form/form-select";
 import { PickerMenu } from "@/components/picker-menu";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
+import { nextYearDatePickerToYear } from "@/lib/date-range";
 import { EVENT_ITEM_LABEL_MAX_LENGTH } from "@/lib/event-item-form";
 import { groupEventTypes } from "@/lib/event-type-groups";
 import { useAppLocale } from "@/lib/locale-context";
@@ -245,6 +246,7 @@ export function EventsListFilters({
             placeholder={messages.common.date}
             compact
             className={datePickerClassName}
+            toYear={nextYearDatePickerToYear()}
           />
         </label>
 
@@ -256,6 +258,7 @@ export function EventsListFilters({
             placeholder={messages.common.date}
             compact
             className={datePickerClassName}
+            toYear={nextYearDatePickerToYear()}
           />
         </label>
 

@@ -35,9 +35,16 @@ export function addLocalMonths(date: Date, months: number): Date {
   return new Date(date.getFullYear(), date.getMonth() + months, 1, 0, 0, 0, 0);
 }
 
-/** How many years ahead event date pickers allow selecting. */
-export const EVENT_DATE_PICKER_FUTURE_YEARS = 10;
+/** How many years ahead event form start/end date pickers allow selecting. */
+export const EVENT_DATE_PICKER_FUTURE_YEARS = 5;
+
+/** How many years ahead copy and event-list filter date pickers allow selecting. */
+export const NEXT_YEAR_DATE_PICKER_FUTURE_YEARS = 1;
 
 export function eventDatePickerToYear(referenceDate = new Date()): number {
   return referenceDate.getFullYear() + EVENT_DATE_PICKER_FUTURE_YEARS;
+}
+
+export function nextYearDatePickerToYear(referenceDate = new Date()): number {
+  return referenceDate.getFullYear() + NEXT_YEAR_DATE_PICKER_FUTURE_YEARS;
 }
