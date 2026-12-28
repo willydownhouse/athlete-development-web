@@ -34,3 +34,10 @@ export function parseLocalDateString(value: string): Date {
 export function addLocalMonths(date: Date, months: number): Date {
   return new Date(date.getFullYear(), date.getMonth() + months, 1, 0, 0, 0, 0);
 }
+
+/** How many years ahead event date pickers allow selecting. */
+export const EVENT_DATE_PICKER_FUTURE_YEARS = 10;
+
+export function eventDatePickerToYear(referenceDate = new Date()): number {
+  return referenceDate.getFullYear() + EVENT_DATE_PICKER_FUTURE_YEARS;
+}
