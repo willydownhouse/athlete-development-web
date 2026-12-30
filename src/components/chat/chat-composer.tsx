@@ -56,7 +56,8 @@ function SendPendingIcon() {
 }
 
 type ChatComposerProps = {
-  threadId: string;
+  threadId?: string | null;
+  startGeneralThread?: boolean;
   formAction: (formData: FormData) => void;
   isPending: boolean;
   disabled?: boolean;
@@ -75,7 +76,8 @@ function resizeTextarea(textarea: HTMLTextAreaElement) {
 }
 
 export function ChatComposer({
-  threadId,
+  threadId = null,
+  startGeneralThread = false,
   formAction,
   isPending,
   disabled = false,
@@ -132,7 +134,10 @@ export function ChatComposer({
 
   return (
     <form action={formAction} onSubmit={handleSubmit} className={formClassName}>
-      <input type="hidden" name="threadId" value={threadId} />
+      {threadId ? <input type="hidden" name="threadId" value={threadId} /> : null}
+      {startGeneralThread && !threadId ? (
+        <input type="hidden" name="startGeneralThread" value="1" />
+      ) : null}
       {eventId ? <input type="hidden" name="eventId" value={eventId} /> : null}
       {athleteId ? <input type="hidden" name="athleteId" value={athleteId} /> : null}
       <input type="hidden" name="clientRequestId" defaultValue="" />

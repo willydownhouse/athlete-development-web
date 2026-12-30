@@ -119,9 +119,15 @@ export function ChatView({
   const interviewAthleteName =
     athletes.find((athlete) => athlete.id === onboardingAthleteId)?.name ?? "";
   const canSend = athletes.length > 0;
+  const [createdThreadId, setCreatedThreadId] = useState<string | null>(threadId);
+  const activeThreadId = createdThreadId ?? threadId;
   const sendChatMessageAndUpdateList = useCallback(
     async (prevState: SendChatMessageState, formData: FormData) => {
       const result = await sendChatMessageAction(prevState, formData);
+      const nextThreadId = result.run?.chatThreadId ?? result.threadId;
+      if (nextThreadId) {
+        setCreatedThreadId(nextThreadId);
+      }
       if (result.run && onboardingAthleteId === null) {
         upsertFromRun(result.run, thread);
       }
@@ -143,7 +149,6 @@ export function ChatView({
   const didInitialScroll = useRef(false);
   const loadingOlderRef = useRef(false);
   const wasPending = useRef(false);
-  const seededThreadId = useRef(threadId);
   const typewriterMessageId = useIncomingAssistantTypewriter(
     isPending,
     state.run?.assistantMessage?.id ?? null,
@@ -154,25 +159,13 @@ export function ChatView({
         ? {
             content: pendingContent,
             clientRequestId: pendingRequestId,
-            threadId: threadId ?? "",
+            threadId: activeThreadId ?? "",
             createdAt: nowIso,
           }
         : null;
 
     return displayedChatMessages({ messages, run: state.run, pending });
-  }, [isPending, messages, nowIso, pendingContent, pendingRequestId, state.run, threadId]);
-
-  useEffect(() => {
-    if (threadId === seededThreadId.current) {
-      return;
-    }
-
-    seededThreadId.current = threadId;
-    setMessages(initialMessages);
-    setHasMore(initialHasMore);
-    didInitialScroll.current = false;
-    setListReady(initialMessages.length === 0);
-  }, [threadId, initialMessages, initialHasMore]);
+  }, [activeThreadId, isPending, messages, nowIso, pendingContent, pendingRequestId, state.run]);
 
   useEffect(() => {
     const nextThreadId = state.run?.chatThreadId;
@@ -216,7 +209,13 @@ export function ChatView({
 
   const loadOlder = useCallback(async () => {
     const beforeId = messages[0]?.id;
-    if (!threadId || !hasMore || loadingOlderRef.current || messages.length === 0 || !beforeId) {
+    if (
+      !activeThreadId ||
+      !hasMore ||
+      loadingOlderRef.current ||
+      messages.length === 0 ||
+      !beforeId
+    ) {
       return;
     }
 
@@ -228,7 +227,7 @@ export function ChatView({
     setLoadingOlder(true);
     setOlderError(null);
 
-    const result = await loadOlderChatMessagesAction(threadId, beforeId);
+    const result = await loadOlderChatMessagesAction(activeThreadId, beforeId);
 
     if (result.error || !result.items) {
       setOlderError(result.error ?? copy.actions.loadOlderMessages);
@@ -249,7 +248,7 @@ export function ChatView({
 
       list.scrollTop = previousTop + (list.scrollHeight - previousHeight);
     });
-  }, [copy.actions.loadOlderMessages, hasMore, messages, threadId]);
+  }, [activeThreadId, copy.actions.loadOlderMessages, hasMore, messages]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -338,14 +337,15 @@ export function ChatView({
         </div>
       ) : null}
 
-      {!threadId ? (
+      {!activeThreadId && !replaceUrlOnFirstMessage ? (
         <p className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-zinc-500">
           {copy.chat.unavailable}
         </p>
       ) : canSend ? (
         <ChatComposer
           key={composerKey}
-          threadId={threadId}
+          threadId={activeThreadId}
+          startGeneralThread={replaceUrlOnFirstMessage}
           formAction={formAction}
           isPending={isPending}
           examplePlaceholder={

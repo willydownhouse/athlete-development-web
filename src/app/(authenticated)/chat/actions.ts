@@ -2,7 +2,12 @@
 
 import { updateTag } from "next/cache";
 
-import { fetchChatThreads, fetchOlderChatMessages, submitChatMessage } from "@/lib/api";
+import {
+  createChatThread,
+  fetchChatThreads,
+  fetchOlderChatMessages,
+  submitChatMessage,
+} from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
 import { athleteEventsCacheTag, eventCacheTag } from "@/lib/cache-tags";
 import { getActionMessages, passthroughOrGeneric } from "@/lib/action-messages";
@@ -16,6 +21,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 export type SendChatMessageState = {
   error?: string;
   run?: ChatRun;
+  threadId?: string;
 };
 
 async function actionError(error: unknown): Promise<{ error: string }> {
@@ -38,12 +44,17 @@ export async function sendChatMessageAction(
   }
 
   const threadId = readString(formData, "threadId");
+  const startGeneralThread = readString(formData, "startGeneralThread") === "1";
   const clientRequestId = readString(formData, "clientRequestId");
   const content = readString(formData, "content");
   const eventId = readString(formData, "eventId");
   const athleteId = readString(formData, "athleteId");
 
-  if (!threadId || !UUID_PATTERN.test(threadId)) {
+  if (threadId && !UUID_PATTERN.test(threadId)) {
+    return { error: actions.chatThreadMissing };
+  }
+
+  if (!threadId && !startGeneralThread) {
     return { error: actions.chatThreadMissing };
   }
 
@@ -68,9 +79,15 @@ export async function sendChatMessageAction(
   }
 
   const [timeZone, locale] = await Promise.all([getRequestTimeZone(), getRequestLocale()]);
+  let resolvedThreadId = threadId;
 
   try {
-    const run = await submitChatMessage(token, threadId, {
+    if (!resolvedThreadId) {
+      const thread = await createChatThread(token, { kind: "general" });
+      resolvedThreadId = thread.id;
+    }
+
+    const run = await submitChatMessage(token, resolvedThreadId, {
       content,
       clientRequestId,
       timeZone,
@@ -85,12 +102,17 @@ export async function sendChatMessageAction(
     }
 
     if (run.status === "failed") {
-      return { run, error: run.failureMessage ?? actions.couldNotCompleteReply };
+      return {
+        run,
+        threadId: resolvedThreadId,
+        error: run.failureMessage ?? actions.couldNotCompleteReply,
+      };
     }
 
-    return { run };
+    return { run, threadId: resolvedThreadId };
   } catch (error) {
-    return await actionError(error);
+    const failure = await actionError(error);
+    return resolvedThreadId ? { ...failure, threadId: resolvedThreadId } : failure;
   }
 }
 

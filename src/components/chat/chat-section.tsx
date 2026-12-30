@@ -1,4 +1,5 @@
 import { ChatView } from "@/components/chat/chat-view";
+import { NewGeneralChatView } from "@/components/chat/new-general-chat-view";
 import { getActionMessages, passthroughOrGeneric } from "@/lib/action-messages";
 import {
   ApiError,
@@ -55,6 +56,10 @@ export async function ChatSection({ searchParams, threadId: requestedThreadId }:
         loadError={actions.signInAgain}
       />
     );
+  }
+
+  if (!openingExistingThread && query.kind === "general") {
+    return <NewGeneralChatView timeZone={timeZone} nowIso={nowIso} />;
   }
 
   let threadId: string | null = null;

@@ -61,13 +61,19 @@ export function ChatNavRow({ onNavigate }: { onNavigate?: () => void }) {
   const messages = getMessages(locale);
   const navigateFromContext = useChatNavNavigate();
   const navigate = onNavigate ?? navigateFromContext;
+  const { startNewChat } = useChatThreadList();
   const generalChat = isGeneralChat(pathname, onboardingAthleteId);
+
+  function handleNewChatClick() {
+    startNewChat();
+    navigate?.();
+  }
 
   return (
     <div className="flex items-center gap-1">
       <Link
         href={CHAT_HREF}
-        onClick={navigate}
+        onClick={handleNewChatClick}
         className={`${navLinkClass(generalChat && chatThreadIdFromPath(pathname) === null)} min-w-0 flex-1`}
       >
         <ChatIcon />
@@ -76,7 +82,7 @@ export function ChatNavRow({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         href={CHAT_HREF}
         prefetch={false}
-        onClick={navigate}
+        onClick={handleNewChatClick}
         aria-label={messages.nav.newChat}
         className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/5 hover:text-white"
       >
