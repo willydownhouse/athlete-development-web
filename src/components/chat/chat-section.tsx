@@ -1,25 +1,28 @@
-import { cookies } from "next/headers";
-
 import { ChatView } from "@/components/chat/chat-view";
 import { getActionMessages, passthroughOrGeneric } from "@/lib/action-messages";
 import {
+  ApiError,
   createChatThread,
   fetchAthleteOnboardingSummary,
   fetchChatThread,
   fetchLatestChatMessages,
 } from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
-import { GENERAL_CHAT_THREAD_COOKIE, parseGeneralChatThreadId } from "@/lib/chat-thread-session";
 import { ONBOARDING_ATHLETE_QUERY_PARAM, onboardingChatQuery } from "@/lib/onboarding-chat";
 import { getRequestTimeZone } from "@/lib/time-zone-server";
 import type { ChatMessage } from "@/lib/types";
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 type ChatSectionProps = {
-  searchParams: Promise<Partial<Record<typeof ONBOARDING_ATHLETE_QUERY_PARAM, string | string[]>>>;
+  searchParams?: Promise<Partial<Record<typeof ONBOARDING_ATHLETE_QUERY_PARAM, string | string[]>>>;
+  threadId?: string;
 };
 
-export async function ChatSection({ searchParams }: ChatSectionProps) {
-  const query = onboardingChatQuery((await searchParams)[ONBOARDING_ATHLETE_QUERY_PARAM]);
+export async function ChatSection({ searchParams, threadId: requestedThreadId }: ChatSectionProps) {
+  const query = onboardingChatQuery(
+    searchParams ? (await searchParams)[ONBOARDING_ATHLETE_QUERY_PARAM] : undefined,
+  );
   const [token, timeZone, actions] = await Promise.all([
     getAuthBearerToken(),
     getRequestTimeZone(),
@@ -27,8 +30,14 @@ export async function ChatSection({ searchParams }: ChatSectionProps) {
   ]);
   const nowIso = new Date().toISOString();
 
-  const onboardingAthleteId = query.kind === "interview" ? query.athleteId : null;
-  const transcriptKey = query.kind === "interview" ? query.athleteId : query.kind;
+  const openingExistingThread = requestedThreadId !== undefined;
+  const onboardingAthleteId =
+    !openingExistingThread && query.kind === "interview" ? query.athleteId : null;
+  const transcriptKey = openingExistingThread
+    ? requestedThreadId
+    : query.kind === "interview"
+      ? query.athleteId
+      : query.kind;
   let onboardingHasSummary = false;
 
   if (!token) {
@@ -52,38 +61,43 @@ export async function ChatSection({ searchParams }: ChatSectionProps) {
   let hasMore = false;
   let loadError: string | null = null;
 
-  try {
-    if (query.kind === "general") {
-      const cookieThreadId = parseGeneralChatThreadId(
-        (await cookies()).get(GENERAL_CHAT_THREAD_COOKIE)?.value,
-      );
+  if (openingExistingThread) {
+    const normalizedThreadId = requestedThreadId.trim();
 
-      if (cookieThreadId) {
-        try {
-          const existing = await fetchChatThread(token, cookieThreadId);
-          if (existing.kind === "general") {
-            threadId = existing.id;
-          }
-        } catch {
-          threadId = null;
+    if (!UUID_PATTERN.test(normalizedThreadId)) {
+      loadError = actions.chatThreadNotFound;
+    } else {
+      try {
+        const thread = await fetchChatThread(token, normalizedThreadId);
+        if (thread.kind !== "general") {
+          loadError = actions.chatThreadNotFound;
+        } else {
+          threadId = thread.id;
         }
+      } catch (error) {
+        loadError =
+          error instanceof ApiError && error.status === 404
+            ? actions.chatThreadNotFound
+            : passthroughOrGeneric(error, actions.loadChat);
       }
     }
-
-    if (!threadId) {
+  } else {
+    try {
       const thread =
         query.kind === "interview"
           ? await createChatThread(token, { kind: "onboarding", scopeId: query.athleteId })
           : await createChatThread(token, { kind: "general" });
       threadId = thread.id;
+    } catch (error) {
+      loadError = passthroughOrGeneric(error, actions.loadChat);
     }
-  } catch (error) {
-    loadError = passthroughOrGeneric(error, actions.loadChat);
+
+    if (threadId && query.kind === "invalid") {
+      loadError = actions.loadMessages;
+    }
   }
 
-  if (threadId && query.kind === "invalid") {
-    loadError = actions.loadMessages;
-  } else if (threadId) {
+  if (threadId && !loadError && (openingExistingThread || query.kind === "interview")) {
     try {
       const latest = await fetchLatestChatMessages(token, threadId);
       messages = latest.items;
@@ -112,6 +126,7 @@ export async function ChatSection({ searchParams }: ChatSectionProps) {
       nowIso={nowIso}
       onboardingAthleteId={onboardingAthleteId}
       onboardingHasSummary={onboardingHasSummary}
+      replaceUrlOnFirstMessage={!openingExistingThread && onboardingAthleteId === null}
       loadError={loadError}
     />
   );

@@ -1,13 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { updateTag } from "next/cache";
 
 import { fetchOlderChatMessages, submitChatMessage } from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
-import { athleteEventsCacheTag, chatMessagesCacheTag, eventCacheTag } from "@/lib/cache-tags";
+import { athleteEventsCacheTag, eventCacheTag } from "@/lib/cache-tags";
 import { getActionMessages, passthroughOrGeneric } from "@/lib/action-messages";
-import { GENERAL_CHAT_THREAD_COOKIE } from "@/lib/chat-thread-session";
 import { CHAT_MESSAGE_CONTENT_MAX_LENGTH } from "@/lib/constants";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getRequestTimeZone } from "@/lib/time-zone-server";
@@ -44,7 +42,6 @@ export async function sendChatMessageAction(
   const content = readString(formData, "content");
   const eventId = readString(formData, "eventId");
   const athleteId = readString(formData, "athleteId");
-  const generalChat = readString(formData, "generalChat") === "1";
 
   if (!threadId || !UUID_PATTERN.test(threadId)) {
     return { error: actions.chatThreadMissing };
@@ -79,17 +76,6 @@ export async function sendChatMessageAction(
       timeZone,
       locale,
     });
-
-    if (generalChat) {
-      const cookieStore = await cookies();
-      cookieStore.set(GENERAL_CHAT_THREAD_COOKIE, threadId, {
-        path: "/",
-        sameSite: "lax",
-        httpOnly: true,
-      });
-    }
-
-    updateTag(chatMessagesCacheTag(threadId));
 
     if (eventId) {
       updateTag(eventCacheTag(eventId));

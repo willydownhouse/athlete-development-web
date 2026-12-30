@@ -514,6 +514,7 @@ export const fi = {
     loadChat: "Keskustelua ei voitu ladata",
     loadMessages: "Viestejä ei voitu ladata",
     chatThreadMissing: "Keskustelu puuttuu",
+    chatThreadNotFound: "Keskustelua ei löytynyt",
     couldNotSendMessage: "Viestiä ei voitu lähettää",
     writeMessageFirst: "Kirjoita ensin viesti",
     messageTooLong: (max: number) => `Pidä viestit alle ${max} merkin`,

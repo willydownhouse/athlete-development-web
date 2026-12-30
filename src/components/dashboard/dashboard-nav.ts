@@ -6,6 +6,10 @@ import { formatMonthTitle } from "@/lib/monthly-report";
 import { isoWeekFromMonday } from "@/lib/weekly-report";
 
 export const CHAT_HREF = "/chat";
+
+export function chatThreadHref(threadId: string): string {
+  return `${CHAT_HREF}/${encodeURIComponent(threadId)}`;
+}
 export const USAGE_HREF = "/usage";
 export const INVITES_HREF = "/invites";
 export const HISTORY_NAV_LABEL = getMessages("en").nav.history;

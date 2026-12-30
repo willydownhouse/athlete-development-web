@@ -503,6 +503,7 @@ export const en = {
     loadChat: "Unable to load chat",
     loadMessages: "Unable to load messages",
     chatThreadMissing: "Chat thread is missing",
+    chatThreadNotFound: "This conversation could not be found",
     couldNotSendMessage: "Could not send that message",
     writeMessageFirst: "Write a message first",
     messageTooLong: (max: number) => `Keep messages under ${max} characters`,

@@ -38,6 +38,10 @@ describe("getMessages", () => {
     expect(getMessages("fi").actions.copyLimit(20)).toBe(
       "Voit kopioida enintään 20 tapahtumaa kerralla",
     );
+    expect(getMessages("en").actions.chatThreadNotFound).toBe(
+      "This conversation could not be found",
+    );
+    expect(getMessages("fi").actions.chatThreadNotFound).toBe("Keskustelua ei löytynyt");
   });
 
   it("names how many weeks a monthly report needs", () => {

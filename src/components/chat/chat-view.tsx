@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { chatThreadHref } from "@/components/dashboard/dashboard-nav";
+
 import {
   loadOlderChatMessagesAction,
   sendChatMessageAction,
@@ -32,6 +34,7 @@ type ChatViewProps = {
   nowIso: string;
   onboardingAthleteId?: string | null;
   onboardingHasSummary?: boolean;
+  replaceUrlOnFirstMessage?: boolean;
   loadError?: string | null;
 };
 
@@ -103,6 +106,7 @@ export function ChatView({
   nowIso,
   onboardingAthleteId = null,
   onboardingHasSummary = false,
+  replaceUrlOnFirstMessage = false,
   loadError,
 }: ChatViewProps) {
   const athletes = useAppShellAthletes();
@@ -154,6 +158,18 @@ export function ChatView({
     didInitialScroll.current = false;
     setListReady(initialMessages.length === 0);
   }, [threadId, initialMessages, initialHasMore]);
+
+  useEffect(() => {
+    const nextThreadId = state.run?.chatThreadId;
+    if (!replaceUrlOnFirstMessage || !nextThreadId) {
+      return;
+    }
+
+    const nextPath = chatThreadHref(nextThreadId);
+    if (window.location.pathname !== nextPath) {
+      window.history.replaceState(null, "", nextPath);
+    }
+  }, [replaceUrlOnFirstMessage, state.run]);
 
   const pinListToBottom = useCallback(() => {
     const list = listRef.current;
@@ -317,7 +333,6 @@ export function ChatView({
           threadId={threadId}
           formAction={formAction}
           isPending={isPending}
-          generalChat={onboardingAthleteId === null}
           examplePlaceholder={
             onboardingAthleteId
               ? onboardingHasSummary

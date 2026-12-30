@@ -52,12 +52,7 @@ import type {
   SportStats,
   UserRole,
 } from "./types";
-import {
-  athleteEventsCacheTag,
-  chatMessagesCacheTag,
-  eventCacheTag,
-  EVENT_TYPES_CACHE_TAG,
-} from "./cache-tags";
+import { athleteEventsCacheTag, eventCacheTag, EVENT_TYPES_CACHE_TAG } from "./cache-tags";
 
 /** Event types are admin config; busted on admin writes via EVENT_TYPES_CACHE_TAG. */
 const EVENT_TYPES_REVALIDATE_SECONDS = 60 * 60;
@@ -1309,7 +1304,7 @@ export async function fetchChatThread(token: string, threadId: string): Promise<
 async function fetchChatMessages(
   token: string,
   threadId: string,
-  options: { limit: number; before?: string; cache: RequestCache },
+  options: { limit: number; before?: string },
 ): Promise<ChatMessageListResponse> {
   const params = new URLSearchParams({
     limit: String(options.limit),
@@ -1325,14 +1320,7 @@ async function fetchChatMessages(
       headers: {
         Authorization: `Bearer ${token}`,
       },
-      cache: options.cache,
-      ...(options.cache === "force-cache"
-        ? {
-            next: {
-              tags: [chatMessagesCacheTag(threadId)],
-            },
-          }
-        : {}),
+      cache: "no-store",
     },
   );
 
@@ -1348,7 +1336,7 @@ export async function fetchLatestChatMessages(
   threadId: string,
   limit: number = CHAT_MESSAGES_PAGE_SIZE,
 ): Promise<ChatMessageListResponse> {
-  return fetchChatMessages(token, threadId, { limit, cache: "force-cache" });
+  return fetchChatMessages(token, threadId, { limit });
 }
 
 export async function fetchOlderChatMessages(
@@ -1357,7 +1345,7 @@ export async function fetchOlderChatMessages(
   before?: string,
   limit: number = CHAT_MESSAGES_PAGE_SIZE,
 ): Promise<ChatMessageListResponse> {
-  return fetchChatMessages(token, threadId, { limit, before, cache: "no-store" });
+  return fetchChatMessages(token, threadId, { limit, before });
 }
 
 export async function submitChatMessage(

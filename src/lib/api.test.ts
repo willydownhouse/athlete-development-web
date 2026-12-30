@@ -1471,10 +1471,7 @@ describe("api client", () => {
       `http://api.test/api/chat/threads/${threadId}/messages?limit=20`,
     );
     const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
-    expect(options.cache).toBe("force-cache");
-    expect(options.next).toEqual({
-      tags: [`chat-messages-${threadId}`],
-    });
+    expect(options.cache).toBe("no-store");
     expect(result.items[0]?.id).toBe("msg-1");
   });
 
