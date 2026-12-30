@@ -5,6 +5,24 @@ export function chatThreadTitleFromMessage(content: string): string {
   return content.trim().slice(0, CHAT_THREAD_TITLE_MAX_LENGTH);
 }
 
+export function insertChatThreadByActivity(
+  threads: ChatThread[],
+  thread: ChatThread,
+): ChatThread[] {
+  const without = threads.filter((item) => item.id !== thread.id);
+  const index = without.findIndex(
+    (item) =>
+      item.lastMessageAt < thread.lastMessageAt ||
+      (item.lastMessageAt === thread.lastMessageAt && item.id < thread.id),
+  );
+
+  if (index === -1) {
+    return [...without, thread];
+  }
+
+  return [...without.slice(0, index), thread, ...without.slice(index)];
+}
+
 export function upsertChatThread(threads: ChatThread[], nextThread: ChatThread): ChatThread[] {
   const existing = threads.find((thread) => thread.id === nextThread.id);
   const merged: ChatThread = existing

@@ -8,6 +8,7 @@ import {
   createChatThread,
   fetchChatThread,
   fetchChatThreads,
+  patchChatThread,
   createEventsBatch,
   deleteAthleteMedia,
   declineInvitation,
@@ -1468,6 +1469,50 @@ describe("api client", () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
       `http://api.test/api/chat/threads?limit=5&archived=false&before=${before}`,
     );
+  });
+
+  it("lists archived chat threads", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [],
+        pagination: { limit: 5, total: 0, hasMore: false },
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchChatThreads("test-token", { archived: true });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "http://api.test/api/chat/threads?limit=5&archived=true",
+    );
+  });
+
+  it("archives a chat thread", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const threadId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: threadId,
+        kind: "general",
+        archivedAt: "2026-09-02T12:00:00.000Z",
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    const thread = await patchChatThread("test-token", threadId, { archived: true });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`http://api.test/api/chat/threads/${threadId}`);
+    const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(options.method).toBe("PATCH");
+    expect(JSON.parse(String(options.body))).toEqual({ archived: true });
+    expect(thread.archivedAt).toBe("2026-09-02T12:00:00.000Z");
   });
 
   it("fetches one chat thread", async () => {

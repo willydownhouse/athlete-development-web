@@ -13,6 +13,7 @@ import {
 import {
   chatThreadFromSend,
   existingChatThreadForSend,
+  insertChatThreadByActivity,
   upsertChatThread,
 } from "@/lib/chat-thread-list";
 import type { ChatRun, ChatThread } from "@/lib/types";
@@ -20,8 +21,18 @@ import type { ChatRun, ChatThread } from "@/lib/types";
 type ChatThreadListContextValue = {
   threads: ChatThread[];
   hasMore: boolean;
+  activeCursor: string | null;
+  archivedThreads: ChatThread[];
+  archivedHasMore: boolean;
+  archivedCursor: string | null;
+  archivedLoaded: boolean;
+  archivedThreadIds: ReadonlySet<string>;
+  restoredThreadIds: ReadonlySet<string>;
   seed: (items: ChatThread[], hasMore: boolean) => void;
   append: (items: ChatThread[], hasMore: boolean) => void;
+  seedArchived: (items: ChatThread[], hasMore: boolean) => void;
+  appendArchived: (items: ChatThread[], hasMore: boolean) => void;
+  applyArchivedState: (thread: ChatThread) => void;
   upsertFromRun: (run: ChatRun, loadedThread?: ChatThread | null) => void;
   newChatGeneration: number;
   startNewChat: () => void;
@@ -50,28 +61,43 @@ export function useChatNavNavigate(): (() => void) | undefined {
 export function ChatThreadListProvider({ children }: { children: ReactNode }) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [hasMore, setHasMore] = useState(false);
+  const [activeCursor, setActiveCursor] = useState<string | null>(null);
+  const [archivedThreads, setArchivedThreads] = useState<ChatThread[]>([]);
+  const [archivedHasMore, setArchivedHasMore] = useState(false);
+  const [archivedCursor, setArchivedCursor] = useState<string | null>(null);
+  const [archivedLoaded, setArchivedLoaded] = useState(false);
+  const [archivedThreadIds, setArchivedThreadIds] = useState<Set<string>>(new Set());
+  const [restoredThreadIds, setRestoredThreadIds] = useState<Set<string>>(new Set());
   const [newChatGeneration, setNewChatGeneration] = useState(0);
   const newChatViewMountedRef = useRef(false);
+  const archivedLoadedRef = useRef(false);
   const seededRef = useRef(false);
 
   const startNewChat = useCallback(() => {
     setNewChatGeneration((current) => current + 1);
   }, []);
 
-  const seed = useCallback((items: ChatThread[], nextHasMore: boolean) => {
-    setThreads((current) => {
-      if (!seededRef.current && current.length === 0) {
-        return items;
-      }
+  const seed = useCallback(
+    (items: ChatThread[], nextHasMore: boolean) => {
+      setThreads((current) => {
+        if (!seededRef.current && current.length === 0) {
+          return items.filter((item) => !archivedThreadIds.has(item.id));
+        }
 
-      const currentIds = new Set(current.map((thread) => thread.id));
-      return [...current, ...items.filter((item) => !currentIds.has(item.id))];
-    });
-    setHasMore((currentHasMore) =>
-      seededRef.current ? currentHasMore || nextHasMore : nextHasMore,
-    );
-    seededRef.current = true;
-  }, []);
+        const currentIds = new Set(current.map((thread) => thread.id));
+        return [
+          ...current,
+          ...items.filter((item) => !currentIds.has(item.id) && !archivedThreadIds.has(item.id)),
+        ];
+      });
+      setHasMore((currentHasMore) =>
+        seededRef.current ? currentHasMore || nextHasMore : nextHasMore,
+      );
+      setActiveCursor((current) => current ?? items.at(-1)?.id ?? null);
+      seededRef.current = true;
+    },
+    [archivedThreadIds],
+  );
 
   const append = useCallback((items: ChatThread[], nextHasMore: boolean) => {
     setThreads((current) => {
@@ -79,6 +105,69 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
       return [...current, ...items.filter((item) => !seen.has(item.id))];
     });
     setHasMore(nextHasMore);
+    setActiveCursor((current) => items.at(-1)?.id ?? current);
+  }, []);
+
+  const seedArchived = useCallback((items: ChatThread[], nextHasMore: boolean) => {
+    setArchivedThreads(items);
+    setArchivedHasMore(nextHasMore);
+    setArchivedCursor(items.at(-1)?.id ?? null);
+    archivedLoadedRef.current = true;
+    setArchivedLoaded(true);
+    setArchivedThreadIds((current) => {
+      const next = new Set(current);
+      for (const item of items) {
+        next.add(item.id);
+      }
+      return next;
+    });
+  }, []);
+
+  const appendArchived = useCallback((items: ChatThread[], nextHasMore: boolean) => {
+    setArchivedThreads((current) => {
+      const seen = new Set(current.map((thread) => thread.id));
+      return [...current, ...items.filter((item) => !seen.has(item.id))];
+    });
+    setArchivedHasMore(nextHasMore);
+    setArchivedCursor((current) => items.at(-1)?.id ?? current);
+  }, []);
+
+  const applyArchivedState = useCallback((thread: ChatThread) => {
+    const archived = thread.archivedAt !== null;
+    setArchivedThreadIds((current) => {
+      const next = new Set(current);
+      if (archived) {
+        next.add(thread.id);
+      } else {
+        next.delete(thread.id);
+      }
+      return next;
+    });
+    setRestoredThreadIds((current) => {
+      const next = new Set(current);
+      if (archived) {
+        next.delete(thread.id);
+      } else {
+        next.add(thread.id);
+      }
+      return next;
+    });
+
+    if (archived) {
+      setThreads((current) => current.filter((item) => item.id !== thread.id));
+      setArchivedThreads((current) =>
+        archivedLoadedRef.current
+          ? insertChatThreadByActivity(
+              current.filter((item) => item.id !== thread.id),
+              thread,
+            )
+          : current,
+      );
+      return;
+    }
+
+    setArchivedThreads((current) => current.filter((item) => item.id !== thread.id));
+    setThreads((current) => insertChatThreadByActivity(current, thread));
   }, []);
 
   const upsertFromRun = useCallback((run: ChatRun, loadedThread?: ChatThread | null) => {
@@ -100,19 +189,39 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
     () => ({
       threads,
       hasMore,
+      activeCursor,
+      archivedThreads,
+      archivedHasMore,
+      archivedCursor,
+      archivedLoaded,
+      archivedThreadIds,
+      restoredThreadIds,
       seed,
       append,
+      seedArchived,
+      appendArchived,
+      applyArchivedState,
       upsertFromRun,
       newChatGeneration,
       startNewChat,
       newChatViewMountedRef,
     }),
     [
+      activeCursor,
       append,
+      appendArchived,
+      applyArchivedState,
+      archivedCursor,
+      archivedHasMore,
+      archivedLoaded,
+      archivedThreadIds,
+      archivedThreads,
+      restoredThreadIds,
       hasMore,
       newChatGeneration,
       newChatViewMountedRef,
       seed,
+      seedArchived,
       startNewChat,
       threads,
       upsertFromRun,

@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { listChatThreadsAction } from "@/app/(authenticated)/chat/actions";
+import {
+  listChatThreadsAction,
+  setChatThreadArchivedAction,
+} from "@/app/(authenticated)/chat/actions";
 import {
   CHAT_HREF,
   chatThreadHref,
@@ -96,6 +99,51 @@ export function ChatNavRow({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+function ThreadRow({
+  thread,
+  active,
+  timeZone,
+  actionLabel,
+  onAction,
+  onNavigate,
+}: {
+  thread: ChatThread;
+  active: boolean;
+  timeZone: string;
+  actionLabel: string;
+  onAction: () => void;
+  onNavigate?: () => void;
+}) {
+  const locale = useAppLocale();
+
+  return (
+    <div
+      className={`flex items-start gap-1 rounded-xl ${
+        active ? "bg-white/5 text-white" : "text-zinc-300"
+      }`}
+    >
+      <Link
+        href={chatThreadHref(thread.id)}
+        prefetch={false}
+        onClick={onNavigate}
+        className="min-w-0 flex-1 rounded-xl px-3 py-2 text-sm transition hover:bg-white/5 hover:text-white"
+      >
+        <span className="block truncate font-medium">{thread.title}</span>
+        <span className="mt-0.5 block text-xs text-zinc-500">
+          {formatZonedShortDate(timeZone, new Date(thread.lastMessageAt), new Date(), locale)}
+        </span>
+      </Link>
+      <button
+        type="button"
+        onClick={onAction}
+        className="shrink-0 rounded-xl px-2 py-2 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-white"
+      >
+        {actionLabel}
+      </button>
+    </div>
+  );
+}
+
 export function ChatThreadNavClient({
   initialItems,
   initialHasMore,
@@ -105,12 +153,27 @@ export function ChatThreadNavClient({
   initialHasMore: boolean;
   timeZone: string;
 }) {
-  const { threads, hasMore, seed, append } = useChatThreadList();
+  const {
+    threads,
+    hasMore,
+    activeCursor,
+    archivedThreads,
+    archivedHasMore,
+    archivedCursor,
+    archivedLoaded,
+    seed,
+    append,
+    seedArchived,
+    appendArchived,
+    applyArchivedState,
+  } = useChatThreadList();
   const pathname = usePathname();
   const locale = useAppLocale();
   const messages = getMessages(locale);
   const onNavigate = useChatNavNavigate();
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingArchived, setLoadingArchived] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
   const activeThreadId = chatThreadIdFromPath(pathname);
 
   useEffect(() => {
@@ -118,62 +181,111 @@ export function ChatThreadNavClient({
   }, [initialHasMore, initialItems, seed]);
 
   async function loadMore() {
-    const before = threads.at(-1)?.id;
-    if (!before || loadingMore) {
+    if (!activeCursor || loadingMore) {
       return;
     }
 
     setLoadingMore(true);
-    const result = await listChatThreadsAction(before);
+    const result = await listChatThreadsAction(activeCursor);
     if (result.items) {
       append(result.items, result.hasMore ?? false);
     }
     setLoadingMore(false);
   }
 
+  async function loadArchived(before?: string) {
+    if (loadingArchived) {
+      return;
+    }
+
+    setLoadingArchived(true);
+    const result = await listChatThreadsAction(before, true);
+    if (result.items) {
+      if (before) {
+        appendArchived(result.items, result.hasMore ?? false);
+      } else {
+        seedArchived(result.items, result.hasMore ?? false);
+      }
+    }
+    setLoadingArchived(false);
+  }
+
+  async function setArchived(thread: ChatThread, archived: boolean) {
+    const result = await setChatThreadArchivedAction(thread.id, archived);
+    if (result.thread) {
+      applyArchivedState(result.thread);
+    }
+  }
+
   return (
     <div>
       <ChatNavRow />
-      {threads.length > 0 ? (
-        <div className="mt-1 ml-3 space-y-1 border-l border-white/10 pl-3">
-          {threads.map((thread) => {
-            const active = thread.id === activeThreadId;
-            return (
-              <Link
+      <div className="mt-1 ml-3 space-y-1 border-l border-white/10 pl-3">
+        {threads.map((thread) => (
+          <ThreadRow
+            key={thread.id}
+            thread={thread}
+            active={thread.id === activeThreadId}
+            timeZone={timeZone}
+            actionLabel={messages.nav.archiveThread}
+            onAction={() => {
+              void setArchived(thread, true);
+            }}
+            onNavigate={onNavigate}
+          />
+        ))}
+        {hasMore ? (
+          <button
+            type="button"
+            onClick={() => {
+              void loadMore();
+            }}
+            disabled={loadingMore}
+            className="w-full rounded-xl px-3 py-2 text-left text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
+          >
+            {messages.nav.moreThreads}
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => {
+            setShowArchived(true);
+            if (!archivedLoaded) {
+              void loadArchived();
+            }
+          }}
+          className="w-full rounded-xl px-3 py-2 text-left text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white"
+        >
+          {messages.nav.archivedThreads}
+        </button>
+        {showArchived
+          ? archivedThreads.map((thread) => (
+              <ThreadRow
                 key={thread.id}
-                href={chatThreadHref(thread.id)}
-                prefetch={false}
-                onClick={onNavigate}
-                className={`block rounded-xl px-3 py-2 text-sm transition hover:bg-white/5 ${
-                  active ? "bg-white/5 text-white" : "text-zinc-300 hover:text-white"
-                }`}
-              >
-                <span className="block truncate font-medium">{thread.title}</span>
-                <span className="mt-0.5 block text-xs text-zinc-500">
-                  {formatZonedShortDate(
-                    timeZone,
-                    new Date(thread.lastMessageAt),
-                    new Date(),
-                    locale,
-                  )}
-                </span>
-              </Link>
-            );
-          })}
-          {hasMore ? (
-            <button
-              type="button"
-              onClick={() => {
-                void loadMore();
-              }}
-              disabled={loadingMore}
-              className="w-full rounded-xl px-3 py-2 text-left text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
-            >
-              {messages.nav.moreThreads}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+                thread={thread}
+                active={thread.id === activeThreadId}
+                timeZone={timeZone}
+                actionLabel={messages.nav.unarchiveThread}
+                onAction={() => {
+                  void setArchived(thread, false);
+                }}
+                onNavigate={onNavigate}
+              />
+            ))
+          : null}
+        {showArchived && archivedHasMore ? (
+          <button
+            type="button"
+            onClick={() => {
+              void loadArchived(archivedCursor ?? undefined);
+            }}
+            disabled={loadingArchived}
+            className="w-full rounded-xl px-3 py-2 text-left text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
+          >
+            {messages.nav.moreThreads}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { chatThreadHref } from "@/components/dashboard/dashboard-nav";
 import {
   loadOlderChatMessagesAction,
   sendChatMessageAction,
+  setChatThreadArchivedAction,
   type SendChatMessageState,
 } from "@/app/(authenticated)/chat/actions";
 import { FormMessage } from "@/components/admin/form-message";
@@ -114,13 +115,20 @@ export function ChatView({
   loadError,
 }: ChatViewProps) {
   const athletes = useAppShellAthletes();
-  const { upsertFromRun } = useChatThreadList();
+  const { applyArchivedState, archivedThreadIds, restoredThreadIds, upsertFromRun } =
+    useChatThreadList();
+  const [unarchiving, setUnarchiving] = useState(false);
   const exampleAthleteName = athletes[0]?.name ?? "";
   const interviewAthleteName =
     athletes.find((athlete) => athlete.id === onboardingAthleteId)?.name ?? "";
   const canSend = athletes.length > 0;
   const [createdThreadId, setCreatedThreadId] = useState<string | null>(threadId);
   const activeThreadId = createdThreadId ?? threadId;
+  const archived =
+    (activeThreadId !== null && archivedThreadIds.has(activeThreadId)) ||
+    (Boolean(thread?.archivedAt) &&
+      thread?.id === activeThreadId &&
+      !restoredThreadIds.has(thread.id));
   const sendChatMessageAndUpdateList = useCallback(
     async (prevState: SendChatMessageState, formData: FormData) => {
       const result = await sendChatMessageAction(prevState, formData);
@@ -166,6 +174,25 @@ export function ChatView({
 
     return displayedChatMessages({ messages, run: state.run, pending });
   }, [activeThreadId, isPending, messages, nowIso, pendingContent, pendingRequestId, state.run]);
+
+  useEffect(() => {
+    if (thread?.archivedAt) {
+      applyArchivedState(thread);
+    }
+  }, [applyArchivedState, thread]);
+
+  async function unarchiveOpenThread() {
+    if (!activeThreadId || unarchiving) {
+      return;
+    }
+
+    setUnarchiving(true);
+    const result = await setChatThreadArchivedAction(activeThreadId, false);
+    if (result.thread) {
+      applyArchivedState(result.thread);
+    }
+    setUnarchiving(false);
+  }
 
   useEffect(() => {
     const nextThreadId = state.run?.chatThreadId;
@@ -337,7 +364,21 @@ export function ChatView({
         </div>
       ) : null}
 
-      {!activeThreadId && !replaceUrlOnFirstMessage ? (
+      {archived ? (
+        <div className="shrink-0 space-y-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <p className="text-sm text-zinc-400">{copy.chat.archivedReadOnly}</p>
+          <button
+            type="button"
+            onClick={() => {
+              void unarchiveOpenThread();
+            }}
+            disabled={unarchiving}
+            className="inline-flex w-full items-center justify-center rounded-xl bg-[#b7d7ec] px-4 py-3 text-sm font-medium text-[#1a2430] transition hover:bg-[#c5dff0] disabled:opacity-50"
+          >
+            {copy.nav.unarchiveThread}
+          </button>
+        </div>
+      ) : !activeThreadId && !replaceUrlOnFirstMessage ? (
         <p className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-zinc-500">
           {copy.chat.unavailable}
         </p>

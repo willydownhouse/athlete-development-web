@@ -4,6 +4,7 @@ import {
   chatThreadFromSend,
   chatThreadTitleFromMessage,
   existingChatThreadForSend,
+  insertChatThreadByActivity,
   upsertChatThread,
 } from "./chat-thread-list";
 import type { ChatThread } from "./types";
@@ -24,6 +25,22 @@ function thread(id: string, title: string, lastMessageAt: string): ChatThread {
 describe("chatThreadTitleFromMessage", () => {
   it("uses the first 60 characters of the message", () => {
     expect(chatThreadTitleFromMessage(`  ${"a".repeat(70)}  `)).toBe("a".repeat(60));
+  });
+});
+
+describe("insertChatThreadByActivity", () => {
+  it("puts an unarchived thread back in last-message order", () => {
+    const current = [
+      thread("thread-1", "First", "2026-09-03T12:00:00.000Z"),
+      thread("thread-3", "Third", "2026-09-01T12:00:00.000Z"),
+    ];
+    const restored = thread("thread-2", "Second", "2026-09-02T12:00:00.000Z");
+
+    expect(insertChatThreadByActivity(current, restored).map((item) => item.id)).toEqual([
+      "thread-1",
+      "thread-2",
+      "thread-3",
+    ]);
   });
 });
 

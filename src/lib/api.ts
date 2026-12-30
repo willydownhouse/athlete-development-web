@@ -1304,11 +1304,11 @@ export async function fetchChatThread(token: string, threadId: string): Promise<
 
 export async function fetchChatThreads(
   token: string,
-  query: { limit?: number; before?: string } = {},
+  query: { limit?: number; before?: string; archived?: boolean } = {},
 ): Promise<ChatThreadListResponse> {
   const params = new URLSearchParams({
     limit: String(query.limit ?? CHAT_THREADS_PAGE_SIZE),
-    archived: "false",
+    archived: query.archived ? "true" : "false",
   });
 
   if (query.before) {
@@ -1316,6 +1316,17 @@ export async function fetchChatThreads(
   }
 
   return apiFetch<ChatThreadListResponse>(token, `/api/chat/threads?${params.toString()}`);
+}
+
+export async function patchChatThread(
+  token: string,
+  threadId: string,
+  body: { archived: boolean },
+): Promise<ChatThread> {
+  return apiFetch<ChatThread>(token, `/api/chat/threads/${encodeURIComponent(threadId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
 }
 
 async function fetchChatMessages(

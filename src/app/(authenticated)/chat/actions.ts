@@ -6,6 +6,7 @@ import {
   createChatThread,
   fetchChatThreads,
   fetchOlderChatMessages,
+  patchChatThread,
   submitChatMessage,
 } from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
@@ -182,23 +183,53 @@ export type ListChatThreadsResult = {
   hasMore?: boolean;
 };
 
-export async function listChatThreadsAction(before: string): Promise<ListChatThreadsResult> {
+export async function listChatThreadsAction(
+  before?: string,
+  archived = false,
+): Promise<ListChatThreadsResult> {
   const [token, actions] = await Promise.all([getAuthBearerToken(), getActionMessages()]);
 
   if (!token) {
     return { error: actions.signInAgain };
   }
 
-  if (!UUID_PATTERN.test(before)) {
+  if (before && !UUID_PATTERN.test(before)) {
     return { error: actions.loadThreads };
   }
 
   try {
-    const result = await fetchChatThreads(token, { before });
+    const result = await fetchChatThreads(token, { before, archived });
     return {
       items: result.items,
       hasMore: result.pagination.hasMore,
     };
+  } catch (error) {
+    return await actionError(error);
+  }
+}
+
+export type SetChatThreadArchivedResult = {
+  error?: string;
+  thread?: ChatThread;
+};
+
+export async function setChatThreadArchivedAction(
+  threadId: string,
+  archived: boolean,
+): Promise<SetChatThreadArchivedResult> {
+  const [token, actions] = await Promise.all([getAuthBearerToken(), getActionMessages()]);
+
+  if (!token) {
+    return { error: actions.signInAgain };
+  }
+
+  if (!UUID_PATTERN.test(threadId)) {
+    return { error: archived ? actions.archiveThread : actions.unarchiveThread };
+  }
+
+  try {
+    const thread = await patchChatThread(token, threadId, { archived });
+    return { thread };
   } catch (error) {
     return await actionError(error);
   }
