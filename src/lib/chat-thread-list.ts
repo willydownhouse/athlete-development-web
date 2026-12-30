@@ -18,6 +18,17 @@ export function upsertChatThread(threads: ChatThread[], nextThread: ChatThread):
   return [merged, ...threads.filter((thread) => thread.id !== nextThread.id)];
 }
 
+export function existingChatThreadForSend(
+  threads: ChatThread[],
+  threadId: string,
+  loadedThread?: ChatThread | null,
+): ChatThread | undefined {
+  return (
+    threads.find((thread) => thread.id === threadId) ??
+    (loadedThread?.id === threadId ? loadedThread : undefined)
+  );
+}
+
 export function chatThreadFromSend(input: {
   threadId: string;
   content: string;

@@ -101,9 +101,7 @@ export function ChatThreadNavClient({
   const messages = getMessages(locale);
   const onNavigate = useChatNavNavigate();
   const [loadingMore, setLoadingMore] = useState(false);
-  const activeThreadId =
-    chatThreadIdFromPath(pathname) ??
-    (typeof window === "undefined" ? null : chatThreadIdFromPath(window.location.pathname));
+  const activeThreadId = chatThreadIdFromPath(pathname);
 
   useEffect(() => {
     seed(initialItems, initialHasMore);

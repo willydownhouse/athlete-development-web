@@ -10,7 +10,11 @@ import {
   type ReactNode,
 } from "react";
 
-import { chatThreadFromSend, upsertChatThread } from "@/lib/chat-thread-list";
+import {
+  chatThreadFromSend,
+  existingChatThreadForSend,
+  upsertChatThread,
+} from "@/lib/chat-thread-list";
 import type { ChatRun, ChatThread } from "@/lib/types";
 
 type ChatThreadListContextValue = {
@@ -18,7 +22,7 @@ type ChatThreadListContextValue = {
   hasMore: boolean;
   seed: (items: ChatThread[], hasMore: boolean) => void;
   append: (items: ChatThread[], hasMore: boolean) => void;
-  upsertFromRun: (run: ChatRun) => void;
+  upsertFromRun: (run: ChatRun, loadedThread?: ChatThread | null) => void;
 };
 
 const ChatThreadListContext = createContext<ChatThreadListContextValue | null>(null);
@@ -68,9 +72,9 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
     setHasMore(nextHasMore);
   }, []);
 
-  const upsertFromRun = useCallback((run: ChatRun) => {
+  const upsertFromRun = useCallback((run: ChatRun, loadedThread?: ChatThread | null) => {
     setThreads((current) => {
-      const existing = current.find((thread) => thread.id === run.chatThreadId);
+      const existing = existingChatThreadForSend(current, run.chatThreadId, loadedThread);
       return upsertChatThread(
         current,
         chatThreadFromSend({

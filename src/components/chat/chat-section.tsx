@@ -10,7 +10,7 @@ import {
 import { getAuthBearerToken } from "@/lib/auth-token";
 import { ONBOARDING_ATHLETE_QUERY_PARAM, onboardingChatQuery } from "@/lib/onboarding-chat";
 import { getRequestTimeZone } from "@/lib/time-zone-server";
-import type { ChatMessage } from "@/lib/types";
+import type { ChatMessage, ChatThread } from "@/lib/types";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -45,6 +45,7 @@ export async function ChatSection({ searchParams, threadId: requestedThreadId }:
       <ChatView
         key={transcriptKey}
         threadId={null}
+        thread={null}
         messages={[]}
         hasMore={false}
         timeZone={timeZone}
@@ -57,6 +58,7 @@ export async function ChatSection({ searchParams, threadId: requestedThreadId }:
   }
 
   let threadId: string | null = null;
+  let thread: ChatThread | null = null;
   let messages: ChatMessage[] = [];
   let hasMore = false;
   let loadError: string | null = null;
@@ -68,11 +70,12 @@ export async function ChatSection({ searchParams, threadId: requestedThreadId }:
       loadError = actions.chatThreadNotFound;
     } else {
       try {
-        const thread = await fetchChatThread(token, normalizedThreadId);
-        if (thread.kind !== "general") {
+        const fetchedThread = await fetchChatThread(token, normalizedThreadId);
+        if (fetchedThread.kind !== "general") {
           loadError = actions.chatThreadNotFound;
         } else {
-          threadId = thread.id;
+          threadId = fetchedThread.id;
+          thread = fetchedThread;
         }
       } catch (error) {
         loadError =
@@ -83,11 +86,12 @@ export async function ChatSection({ searchParams, threadId: requestedThreadId }:
     }
   } else {
     try {
-      const thread =
+      const createdThread =
         query.kind === "interview"
           ? await createChatThread(token, { kind: "onboarding", scopeId: query.athleteId })
           : await createChatThread(token, { kind: "general" });
-      threadId = thread.id;
+      threadId = createdThread.id;
+      thread = createdThread;
     } catch (error) {
       loadError = passthroughOrGeneric(error, actions.loadChat);
     }
@@ -120,6 +124,7 @@ export async function ChatSection({ searchParams, threadId: requestedThreadId }:
     <ChatView
       key={transcriptKey}
       threadId={threadId}
+      thread={thread}
       messages={messages}
       hasMore={hasMore}
       timeZone={timeZone}

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   chatThreadFromSend,
   chatThreadTitleFromMessage,
+  existingChatThreadForSend,
   upsertChatThread,
 } from "./chat-thread-list";
 import type { ChatThread } from "./types";
@@ -53,5 +54,39 @@ describe("upsertChatThread", () => {
     expect(result.map((item) => item.id)).toEqual(["thread-2", "thread-1"]);
     expect(result[0]?.title).toBe("Second");
     expect(result[0]?.lastMessageAt).toBe("2026-09-02T12:00:00.000Z");
+  });
+
+  it("keeps the loaded thread title when the thread is not in the list", () => {
+    const loaded = thread("thread-6", "Older conversation", "2026-08-01T12:00:00.000Z");
+    const current = [thread("thread-1", "First", "2026-09-01T12:00:00.000Z")];
+    const existing = existingChatThreadForSend(current, loaded.id, loaded);
+    const updated = chatThreadFromSend({
+      threadId: loaded.id,
+      content: "Later message",
+      sentAt: "2026-09-02T12:00:00.000Z",
+      existing,
+    });
+
+    const result = upsertChatThread(current, updated);
+    expect(existing?.title).toBe("Older conversation");
+    expect(result.map((item) => item.id)).toEqual(["thread-6", "thread-1"]);
+    expect(result[0]?.title).toBe("Older conversation");
+    expect(result[0]?.createdAt).toBe("2026-08-01T12:00:00.000Z");
+  });
+});
+
+describe("existingChatThreadForSend", () => {
+  it("prefers the listed thread over the loaded fallback", () => {
+    const listed = thread("thread-1", "Listed title", "2026-09-01T12:00:00.000Z");
+    const loaded = thread("thread-1", "Loaded title", "2026-08-01T12:00:00.000Z");
+
+    expect(existingChatThreadForSend([listed], "thread-1", loaded)?.title).toBe("Listed title");
+  });
+
+  it("uses the loaded thread when it is missing from the list", () => {
+    const loaded = thread("thread-6", "Older conversation", "2026-08-01T12:00:00.000Z");
+
+    expect(existingChatThreadForSend([], "thread-6", loaded)).toEqual(loaded);
+    expect(existingChatThreadForSend([], "thread-6", null)).toBeUndefined();
   });
 });

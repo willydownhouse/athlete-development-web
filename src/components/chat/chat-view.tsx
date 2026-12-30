@@ -8,6 +8,7 @@ import { chatThreadHref } from "@/components/dashboard/dashboard-nav";
 import {
   loadOlderChatMessagesAction,
   sendChatMessageAction,
+  type SendChatMessageState,
 } from "@/app/(authenticated)/chat/actions";
 import { FormMessage } from "@/components/admin/form-message";
 import { ChatComposer } from "@/components/chat/chat-composer";
@@ -25,10 +26,11 @@ import {
 } from "@/lib/chat-intro";
 import { useAppLocale } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
-import type { ChatMessage } from "@/lib/types";
+import type { ChatMessage, ChatThread } from "@/lib/types";
 
 type ChatViewProps = {
   threadId: string | null;
+  thread?: ChatThread | null;
   messages: ChatMessage[];
   hasMore: boolean;
   timeZone: string;
@@ -101,6 +103,7 @@ function ChatEmptyState({
 
 export function ChatView({
   threadId,
+  thread = null,
   messages: initialMessages,
   hasMore: initialHasMore,
   timeZone,
@@ -116,7 +119,17 @@ export function ChatView({
   const interviewAthleteName =
     athletes.find((athlete) => athlete.id === onboardingAthleteId)?.name ?? "";
   const canSend = athletes.length > 0;
-  const [state, formAction, isPending] = useActionState(sendChatMessageAction, {});
+  const sendChatMessageAndUpdateList = useCallback(
+    async (prevState: SendChatMessageState, formData: FormData) => {
+      const result = await sendChatMessageAction(prevState, formData);
+      if (result.run && onboardingAthleteId === null) {
+        upsertFromRun(result.run, thread);
+      }
+      return result;
+    },
+    [onboardingAthleteId, thread, upsertFromRun],
+  );
+  const [state, formAction, isPending] = useActionState(sendChatMessageAndUpdateList, {});
   const [messages, setMessages] = useState(initialMessages);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -160,14 +173,6 @@ export function ChatView({
     didInitialScroll.current = false;
     setListReady(initialMessages.length === 0);
   }, [threadId, initialMessages, initialHasMore]);
-
-  useEffect(() => {
-    if (!state.run || onboardingAthleteId !== null) {
-      return;
-    }
-
-    upsertFromRun(state.run);
-  }, [onboardingAthleteId, state.run, upsertFromRun]);
 
   useEffect(() => {
     const nextThreadId = state.run?.chatThreadId;

@@ -77,6 +77,9 @@ describe("chat nav", () => {
       "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     );
     expect(chatThreadIdFromPath("/chat")).toBeNull();
+    expect(
+      chatThreadIdFromPath("/athlete/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dashboard"),
+    ).toBeNull();
   });
 
   it("uses Toby as the mobile title", () => {
