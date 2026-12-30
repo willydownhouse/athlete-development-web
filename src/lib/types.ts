@@ -662,8 +662,15 @@ type ChatRunStatus = "received" | "processing" | "completed" | "failed";
 
 type ChatToolCallStatus = "requested" | "succeeded" | "failed";
 
+export type ChatThreadKind = "general" | "event" | "onboarding";
+
 export type ChatThread = {
   id: string;
+  kind: ChatThreadKind;
+  scopeId: string | null;
+  title: string | null;
+  lastMessageAt: string;
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 };

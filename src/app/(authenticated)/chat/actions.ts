@@ -1,16 +1,13 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { updateTag } from "next/cache";
 
-import {
-  fetchOnboardingChatMessages,
-  fetchScopedChatMessages,
-  fetchOlderChatMessages,
-  submitChatMessage,
-} from "@/lib/api";
+import { fetchOlderChatMessages, submitChatMessage } from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
-import { athleteEventsCacheTag, eventCacheTag } from "@/lib/cache-tags";
+import { athleteEventsCacheTag, chatMessagesCacheTag, eventCacheTag } from "@/lib/cache-tags";
 import { getActionMessages, passthroughOrGeneric } from "@/lib/action-messages";
+import { GENERAL_CHAT_THREAD_COOKIE } from "@/lib/chat-thread-session";
 import { CHAT_MESSAGE_CONTENT_MAX_LENGTH } from "@/lib/constants";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getRequestTimeZone } from "@/lib/time-zone-server";
@@ -47,7 +44,7 @@ export async function sendChatMessageAction(
   const content = readString(formData, "content");
   const eventId = readString(formData, "eventId");
   const athleteId = readString(formData, "athleteId");
-  const onboardingAthleteId = readString(formData, "onboardingAthleteId");
+  const generalChat = readString(formData, "generalChat") === "1";
 
   if (!threadId || !UUID_PATTERN.test(threadId)) {
     return { error: actions.chatThreadMissing };
@@ -73,14 +70,6 @@ export async function sendChatMessageAction(
     return { error: actions.couldNotSendMessage };
   }
 
-  if (onboardingAthleteId && !UUID_PATTERN.test(onboardingAthleteId)) {
-    return { error: actions.couldNotSendMessage };
-  }
-
-  if (onboardingAthleteId && (eventId || athleteId)) {
-    return { error: actions.couldNotSendMessage };
-  }
-
   const [timeZone, locale] = await Promise.all([getRequestTimeZone(), getRequestLocale()]);
 
   try {
@@ -89,9 +78,18 @@ export async function sendChatMessageAction(
       clientRequestId,
       timeZone,
       locale,
-      ...(eventId ? { eventId } : {}),
-      ...(onboardingAthleteId ? { onboardingAthleteId } : {}),
     });
+
+    if (generalChat) {
+      const cookieStore = await cookies();
+      cookieStore.set(GENERAL_CHAT_THREAD_COOKIE, threadId, {
+        path: "/",
+        sameSite: "lax",
+        httpOnly: true,
+      });
+    }
+
+    updateTag(chatMessagesCacheTag(threadId));
 
     if (eventId) {
       updateTag(eventCacheTag(eventId));
@@ -119,7 +117,6 @@ export type LoadOlderChatMessagesResult = {
 export async function loadOlderChatMessagesAction(
   threadId: string,
   before: string,
-  onboardingAthleteId?: string,
 ): Promise<LoadOlderChatMessagesResult> {
   const [token, actions] = await Promise.all([getAuthBearerToken(), getActionMessages()]);
 
@@ -131,14 +128,8 @@ export async function loadOlderChatMessagesAction(
     return { error: actions.loadOlderMessages };
   }
 
-  if (onboardingAthleteId && !UUID_PATTERN.test(onboardingAthleteId)) {
-    return { error: actions.loadOlderMessages };
-  }
-
   try {
-    const result = onboardingAthleteId
-      ? await fetchOnboardingChatMessages(token, threadId, onboardingAthleteId, { before })
-      : await fetchOlderChatMessages(token, threadId, before);
+    const result = await fetchOlderChatMessages(token, threadId, before);
     return {
       items: result.items,
       hasMore: result.pagination.hasMore,
@@ -150,7 +141,6 @@ export async function loadOlderChatMessagesAction(
 
 export async function loadFocusedEventChatMessagesAction(
   threadId: string,
-  focusedEventId: string,
   before?: string,
 ): Promise<LoadOlderChatMessagesResult> {
   const [token, actions] = await Promise.all([getAuthBearerToken(), getActionMessages()]);
@@ -159,7 +149,7 @@ export async function loadFocusedEventChatMessagesAction(
     return { error: actions.signInAgain };
   }
 
-  if (!UUID_PATTERN.test(threadId) || !UUID_PATTERN.test(focusedEventId)) {
+  if (!UUID_PATTERN.test(threadId)) {
     return { error: actions.loadEarlierUpdates };
   }
 
@@ -168,9 +158,7 @@ export async function loadFocusedEventChatMessagesAction(
   }
 
   try {
-    const result = await fetchScopedChatMessages(token, threadId, "event", focusedEventId, {
-      ...(before ? { before } : {}),
-    });
+    const result = await fetchOlderChatMessages(token, threadId, before);
     return {
       items: result.items,
       hasMore: result.pagination.hasMore,

@@ -197,11 +197,7 @@ export function ChatView({
     setLoadingOlder(true);
     setOlderError(null);
 
-    const result = await loadOlderChatMessagesAction(
-      threadId,
-      beforeId,
-      onboardingAthleteId ?? undefined,
-    );
+    const result = await loadOlderChatMessagesAction(threadId, beforeId);
 
     if (result.error || !result.items) {
       setOlderError(result.error ?? copy.actions.loadOlderMessages);
@@ -222,7 +218,7 @@ export function ChatView({
 
       list.scrollTop = previousTop + (list.scrollHeight - previousHeight);
     });
-  }, [copy.actions.loadOlderMessages, hasMore, messages, onboardingAthleteId, threadId]);
+  }, [copy.actions.loadOlderMessages, hasMore, messages, threadId]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -321,7 +317,7 @@ export function ChatView({
           threadId={threadId}
           formAction={formAction}
           isPending={isPending}
-          onboardingAthleteId={onboardingAthleteId ?? undefined}
+          generalChat={onboardingAthleteId === null}
           examplePlaceholder={
             onboardingAthleteId
               ? onboardingHasSummary
