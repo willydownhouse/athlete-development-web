@@ -20,6 +20,14 @@ export function chatThreadIdFromPath(pathname: string): string | null {
   return decodeURIComponent(match[1]);
 }
 
+export function threadIdToRestoreFromNewChat(pathname: string): string | null {
+  return chatThreadIdFromPath(pathname);
+}
+
+export function shouldResetNewChatUrl(newChatViewMounted: boolean, pathname: string): boolean {
+  return newChatViewMounted && chatThreadIdFromPath(pathname) !== null;
+}
+
 export const USAGE_HREF = "/usage";
 export const INVITES_HREF = "/invites";
 export const HISTORY_NAV_LABEL = getMessages("en").nav.history;

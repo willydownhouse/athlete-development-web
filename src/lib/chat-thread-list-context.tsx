@@ -25,6 +25,7 @@ type ChatThreadListContextValue = {
   upsertFromRun: (run: ChatRun, loadedThread?: ChatThread | null) => void;
   newChatGeneration: number;
   startNewChat: () => void;
+  newChatViewMountedRef: { current: boolean };
 };
 
 const ChatThreadListContext = createContext<ChatThreadListContextValue | null>(null);
@@ -50,6 +51,7 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [newChatGeneration, setNewChatGeneration] = useState(0);
+  const newChatViewMountedRef = useRef(false);
   const seededRef = useRef(false);
 
   const startNewChat = useCallback(() => {
@@ -95,8 +97,26 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ threads, hasMore, seed, append, upsertFromRun, newChatGeneration, startNewChat }),
-    [append, hasMore, newChatGeneration, seed, startNewChat, threads, upsertFromRun],
+    () => ({
+      threads,
+      hasMore,
+      seed,
+      append,
+      upsertFromRun,
+      newChatGeneration,
+      startNewChat,
+      newChatViewMountedRef,
+    }),
+    [
+      append,
+      hasMore,
+      newChatGeneration,
+      newChatViewMountedRef,
+      seed,
+      startNewChat,
+      threads,
+      upsertFromRun,
+    ],
   );
 
   return <ChatThreadListContext.Provider value={value}>{children}</ChatThreadListContext.Provider>;

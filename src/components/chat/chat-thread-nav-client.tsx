@@ -10,6 +10,7 @@ import {
   chatThreadHref,
   chatThreadIdFromPath,
   isGeneralChat,
+  shouldResetNewChatUrl,
 } from "@/components/dashboard/dashboard-nav";
 import { navLinkClass } from "@/components/app-shell-nav-styles";
 import { useChatNavNavigate, useChatThreadList } from "@/lib/chat-thread-list-context";
@@ -61,10 +62,13 @@ export function ChatNavRow({ onNavigate }: { onNavigate?: () => void }) {
   const messages = getMessages(locale);
   const navigateFromContext = useChatNavNavigate();
   const navigate = onNavigate ?? navigateFromContext;
-  const { startNewChat } = useChatThreadList();
+  const { newChatViewMountedRef, startNewChat } = useChatThreadList();
   const generalChat = isGeneralChat(pathname, onboardingAthleteId);
 
   function handleNewChatClick() {
+    if (shouldResetNewChatUrl(newChatViewMountedRef.current, window.location.pathname)) {
+      window.history.replaceState(null, "", CHAT_HREF);
+    }
     startNewChat();
     navigate?.();
   }
