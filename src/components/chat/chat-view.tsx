@@ -13,8 +13,8 @@ import {
 } from "@/app/(authenticated)/chat/actions";
 import { FormMessage } from "@/components/admin/form-message";
 import { ChatComposer } from "@/components/chat/chat-composer";
+import { ChatMarkdown } from "@/components/chat/chat-markdown";
 import { ChatMessageList } from "@/components/chat/chat-message-list";
-import { ChatTypewriterContent } from "@/components/chat/chat-typewriter-content";
 import { useIncomingAssistantTypewriter } from "@/hooks/use-chat-typewriter";
 import { useAppShellAthletes } from "@/lib/app-shell-context";
 import { useChatThreadList } from "@/lib/chat-thread-list-context";
@@ -49,7 +49,7 @@ function ChatIntroMessage({ heading, content }: { heading: string; content: stri
     <article className="flex justify-start">
       <div className="max-w-[85%] py-1">
         <h2 className="sr-only">{heading}</h2>
-        <ChatTypewriterContent content={content} />
+        <ChatMarkdown content={content} />
       </div>
     </article>
   );
