@@ -50,6 +50,7 @@ export const fi = {
     archiveThread: "Arkistoi",
     unarchiveThread: "Palauta",
     archivedThreads: "Arkistoidut",
+    archivedThreadsEmpty: "Ei arkistoituja keskusteluja",
     onboarding: "Onboarding",
     usage: "Käyttö",
     invites: "Kutsut",

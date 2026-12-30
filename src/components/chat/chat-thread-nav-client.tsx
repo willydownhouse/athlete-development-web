@@ -58,6 +58,51 @@ function PlusIcon() {
   );
 }
 
+function ArchiveIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16v3H4z" />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6 10v8.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V10"
+      />
+      <path strokeLinecap="round" d="M10 14h4" />
+    </svg>
+  );
+}
+
+function UnarchiveIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16v3H4z" />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6 10v8.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V10"
+      />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 17.5v-6M9 14l3-3 3 3" />
+    </svg>
+  );
+}
+
+const iconButtonClassName =
+  "inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/5 hover:text-white";
+
 export function ChatNavRow({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const onboardingAthleteId = useSearchParams().get(ONBOARDING_ATHLETE_QUERY_PARAM);
@@ -65,7 +110,14 @@ export function ChatNavRow({ onNavigate }: { onNavigate?: () => void }) {
   const messages = getMessages(locale);
   const navigateFromContext = useChatNavNavigate();
   const navigate = onNavigate ?? navigateFromContext;
-  const { newChatViewMountedRef, startNewChat } = useChatThreadList();
+  const {
+    newChatViewMountedRef,
+    startNewChat,
+    showArchived,
+    toggleArchivedThreads,
+    archivedLoaded,
+    seedArchived,
+  } = useChatThreadList();
   const generalChat = isGeneralChat(pathname, onboardingAthleteId);
 
   function handleNewChatClick() {
@@ -74,6 +126,19 @@ export function ChatNavRow({ onNavigate }: { onNavigate?: () => void }) {
     }
     startNewChat();
     navigate?.();
+  }
+
+  async function handleArchivedToggle() {
+    const opening = !showArchived;
+    toggleArchivedThreads();
+    if (!opening || archivedLoaded) {
+      return;
+    }
+
+    const result = await listChatThreadsAction(undefined, true);
+    if (result.items) {
+      seedArchived(result.items, result.hasMore ?? false);
+    }
   }
 
   return (
@@ -86,12 +151,24 @@ export function ChatNavRow({ onNavigate }: { onNavigate?: () => void }) {
         <ChatIcon />
         <span className="min-w-0 truncate">{messages.nav.chat}</span>
       </Link>
+      <button
+        type="button"
+        onClick={() => {
+          void handleArchivedToggle();
+        }}
+        aria-label={messages.nav.archivedThreads}
+        aria-pressed={showArchived}
+        title={messages.nav.archivedThreads}
+        className={`${iconButtonClassName}${showArchived ? " bg-white/5 text-white" : ""}`}
+      >
+        <ArchiveIcon />
+      </button>
       <Link
         href={CHAT_HREF}
         prefetch={false}
         onClick={handleNewChatClick}
         aria-label={messages.nav.newChat}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/5 hover:text-white"
+        className={iconButtonClassName}
       >
         <PlusIcon />
       </Link>
@@ -104,6 +181,7 @@ function ThreadRow({
   active,
   timeZone,
   actionLabel,
+  actionIcon,
   onAction,
   onNavigate,
 }: {
@@ -111,6 +189,7 @@ function ThreadRow({
   active: boolean;
   timeZone: string;
   actionLabel: string;
+  actionIcon: "archive" | "unarchive";
   onAction: () => void;
   onNavigate?: () => void;
 }) {
@@ -136,9 +215,11 @@ function ThreadRow({
       <button
         type="button"
         onClick={onAction}
-        className="shrink-0 rounded-xl px-2 py-2 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-white"
+        aria-label={actionLabel}
+        title={actionLabel}
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition hover:bg-white/5 hover:text-white"
       >
-        {actionLabel}
+        {actionIcon === "archive" ? <ArchiveIcon /> : <UnarchiveIcon />}
       </button>
     </div>
   );
@@ -161,9 +242,9 @@ export function ChatThreadNavClient({
     archivedHasMore,
     archivedCursor,
     archivedLoaded,
+    showArchived,
     seed,
     append,
-    seedArchived,
     appendArchived,
     applyArchivedState,
   } = useChatThreadList();
@@ -173,15 +254,34 @@ export function ChatThreadNavClient({
   const onNavigate = useChatNavNavigate();
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadingArchived, setLoadingArchived] = useState(false);
-  const [showArchived, setShowArchived] = useState(false);
   const activeThreadId = chatThreadIdFromPath(pathname);
+  const visibleThreads = showArchived ? archivedThreads : threads;
+  const visibleHasMore = showArchived ? archivedHasMore : hasMore;
 
   useEffect(() => {
     seed(initialItems, initialHasMore);
   }, [initialHasMore, initialItems, seed]);
 
   async function loadMore() {
-    if (!activeCursor || loadingMore) {
+    if (loadingMore) {
+      return;
+    }
+
+    if (showArchived) {
+      if (!archivedCursor || loadingArchived) {
+        return;
+      }
+
+      setLoadingArchived(true);
+      const result = await listChatThreadsAction(archivedCursor, true);
+      if (result.items) {
+        appendArchived(result.items, result.hasMore ?? false);
+      }
+      setLoadingArchived(false);
+      return;
+    }
+
+    if (!activeCursor) {
       return;
     }
 
@@ -191,23 +291,6 @@ export function ChatThreadNavClient({
       append(result.items, result.hasMore ?? false);
     }
     setLoadingMore(false);
-  }
-
-  async function loadArchived(before?: string) {
-    if (loadingArchived) {
-      return;
-    }
-
-    setLoadingArchived(true);
-    const result = await listChatThreadsAction(before, true);
-    if (result.items) {
-      if (before) {
-        appendArchived(result.items, result.hasMore ?? false);
-      } else {
-        seedArchived(result.items, result.hasMore ?? false);
-      }
-    }
-    setLoadingArchived(false);
   }
 
   async function setArchived(thread: ChatThread, archived: boolean) {
@@ -221,70 +304,35 @@ export function ChatThreadNavClient({
     <div>
       <ChatNavRow />
       <div className="mt-1 ml-3 space-y-1 border-l border-white/10 pl-3">
-        {threads.map((thread) => (
+        {showArchived ? (
+          <p className="px-3 pt-1 text-xs font-medium text-zinc-500">
+            {messages.nav.archivedThreads}
+          </p>
+        ) : null}
+        {visibleThreads.map((thread) => (
           <ThreadRow
             key={thread.id}
             thread={thread}
             active={thread.id === activeThreadId}
             timeZone={timeZone}
-            actionLabel={messages.nav.archiveThread}
+            actionLabel={showArchived ? messages.nav.unarchiveThread : messages.nav.archiveThread}
+            actionIcon={showArchived ? "unarchive" : "archive"}
             onAction={() => {
-              void setArchived(thread, true);
+              void setArchived(thread, !showArchived);
             }}
             onNavigate={onNavigate}
           />
         ))}
-        {hasMore ? (
+        {showArchived && archivedLoaded && archivedThreads.length === 0 ? (
+          <p className="px-3 py-2 text-sm text-zinc-500">{messages.nav.archivedThreadsEmpty}</p>
+        ) : null}
+        {visibleHasMore ? (
           <button
             type="button"
             onClick={() => {
               void loadMore();
             }}
-            disabled={loadingMore}
-            className="w-full rounded-xl px-3 py-2 text-left text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
-          >
-            {messages.nav.moreThreads}
-          </button>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => {
-            if (showArchived) {
-              setShowArchived(false);
-              return;
-            }
-
-            setShowArchived(true);
-            if (!archivedLoaded) {
-              void loadArchived();
-            }
-          }}
-          className="w-full rounded-xl px-3 py-2 text-left text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white"
-        >
-          {messages.nav.archivedThreads}
-        </button>
-        {showArchived
-          ? archivedThreads.map((thread) => (
-              <ThreadRow
-                key={thread.id}
-                thread={thread}
-                active={thread.id === activeThreadId}
-                timeZone={timeZone}
-                actionLabel={messages.nav.unarchiveThread}
-                onAction={() => {
-                  void setArchived(thread, false);
-                }}
-                onNavigate={onNavigate}
-              />
-            ))
-          : null}
-        {showArchived && archivedHasMore ? (
-          <button
-            type="button"
-            onClick={() => {
-              void loadArchived(archivedCursor ?? undefined);
-            }}
-            disabled={loadingArchived}
+            disabled={showArchived ? loadingArchived : loadingMore}
             className="w-full rounded-xl px-3 py-2 text-left text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
           >
             {messages.nav.moreThreads}

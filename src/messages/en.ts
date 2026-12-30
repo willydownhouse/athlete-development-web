@@ -48,6 +48,7 @@ export const en = {
     archiveThread: "Archive",
     unarchiveThread: "Unarchive",
     archivedThreads: "Archived",
+    archivedThreadsEmpty: "No archived conversations",
     onboarding: "Onboarding",
     usage: "Usage",
     invites: "Invites",

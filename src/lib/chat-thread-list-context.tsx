@@ -37,6 +37,8 @@ type ChatThreadListContextValue = {
   upsertFromRun: (run: ChatRun, loadedThread?: ChatThread | null) => void;
   newChatGeneration: number;
   startNewChat: () => void;
+  showArchived: boolean;
+  toggleArchivedThreads: () => void;
   newChatViewMountedRef: { current: boolean };
 };
 
@@ -70,12 +72,18 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
   const [archivedThreadIds, setArchivedThreadIds] = useState<Set<string>>(new Set());
   const [restoredThreadIds, setRestoredThreadIds] = useState<Set<string>>(new Set());
   const [newChatGeneration, setNewChatGeneration] = useState(0);
+  const [showArchived, setShowArchived] = useState(false);
   const newChatViewMountedRef = useRef(false);
   const archivedLoadedRef = useRef(false);
   const seededRef = useRef(false);
 
   const startNewChat = useCallback(() => {
     setNewChatGeneration((current) => current + 1);
+    setShowArchived(false);
+  }, []);
+
+  const toggleArchivedThreads = useCallback(() => {
+    setShowArchived((current) => !current);
   }, []);
 
   const seed = useCallback(
@@ -199,6 +207,8 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
       upsertFromRun,
       newChatGeneration,
       startNewChat,
+      showArchived,
+      toggleArchivedThreads,
       newChatViewMountedRef,
     }),
     [
@@ -217,8 +227,10 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
       newChatViewMountedRef,
       seed,
       seedArchived,
+      showArchived,
       startNewChat,
       threads,
+      toggleArchivedThreads,
       upsertFromRun,
     ],
   );

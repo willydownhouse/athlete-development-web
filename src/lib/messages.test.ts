@@ -8,6 +8,10 @@ describe("getMessages", () => {
     expect(getMessages("en").nav.chat).toBe("Toby");
     expect(getMessages("en").nav.newChat).toBe("New chat");
     expect(getMessages("en").nav.moreThreads).toBe("More");
+    expect(getMessages("en").nav.archiveThread).toBe("Archive");
+    expect(getMessages("en").nav.unarchiveThread).toBe("Unarchive");
+    expect(getMessages("en").nav.archivedThreads).toBe("Archived");
+    expect(getMessages("en").nav.archivedThreadsEmpty).toBe("No archived conversations");
     expect(getMessages("en").nav.onboarding).toBe("Onboarding");
   });
 
@@ -16,6 +20,10 @@ describe("getMessages", () => {
     expect(getMessages("fi").nav.chat).toBe("Toby");
     expect(getMessages("fi").nav.newChat).toBe("Uusi keskustelu");
     expect(getMessages("fi").nav.moreThreads).toBe("Lisää");
+    expect(getMessages("fi").nav.archiveThread).toBe("Arkistoi");
+    expect(getMessages("fi").nav.unarchiveThread).toBe("Palauta");
+    expect(getMessages("fi").nav.archivedThreads).toBe("Arkistoidut");
+    expect(getMessages("fi").nav.archivedThreadsEmpty).toBe("Ei arkistoituja keskusteluja");
     expect(getMessages("fi").nav.onboarding).toBe("Onboarding");
     expect(getMessages("fi").dashboard.todaysEvents).toBe("Tänään");
   });
