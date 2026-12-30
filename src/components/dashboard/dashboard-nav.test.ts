@@ -5,7 +5,6 @@ import {
   chatThreadHref,
   chatThreadIdFromPath,
   shouldResetNewChatUrl,
-  threadIdToRestoreFromNewChat,
   athleteMonthlyReportHref,
   athleteOnboardingHref,
   athleteReportsHref,
@@ -82,13 +81,6 @@ describe("chat nav", () => {
     expect(
       chatThreadIdFromPath("/athlete/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dashboard"),
     ).toBeNull();
-  });
-
-  it("restores a thread page when the new-chat view mounts under a thread URL", () => {
-    expect(threadIdToRestoreFromNewChat("/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(
-      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-    );
-    expect(threadIdToRestoreFromNewChat("/chat")).toBeNull();
   });
 
   it("resets the URL to /chat only when the new-chat view is mounted", () => {

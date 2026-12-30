@@ -20,10 +20,6 @@ export function chatThreadIdFromPath(pathname: string): string | null {
   return decodeURIComponent(match[1]);
 }
 
-export function threadIdToRestoreFromNewChat(pathname: string): string | null {
-  return chatThreadIdFromPath(pathname);
-}
-
 export function shouldResetNewChatUrl(newChatViewMounted: boolean, pathname: string): boolean {
   return newChatViewMounted && chatThreadIdFromPath(pathname) !== null;
 }
