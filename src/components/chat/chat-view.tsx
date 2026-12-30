@@ -175,12 +175,6 @@ export function ChatView({
     return displayedChatMessages({ messages, run: state.run, pending });
   }, [activeThreadId, isPending, messages, nowIso, pendingContent, pendingRequestId, state.run]);
 
-  useEffect(() => {
-    if (thread?.archivedAt) {
-      applyArchivedState(thread);
-    }
-  }, [applyArchivedState, thread]);
-
   async function unarchiveOpenThread() {
     if (!activeThreadId || unarchiving) {
       return;

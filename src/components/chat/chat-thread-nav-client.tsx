@@ -249,6 +249,11 @@ export function ChatThreadNavClient({
         <button
           type="button"
           onClick={() => {
+            if (showArchived) {
+              setShowArchived(false);
+              return;
+            }
+
             setShowArchived(true);
             if (!archivedLoaded) {
               void loadArchived();
