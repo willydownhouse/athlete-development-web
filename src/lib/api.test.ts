@@ -7,6 +7,7 @@ import {
   createAthleteMediaUploadIntent,
   createChatThread,
   fetchChatThread,
+  fetchChatThreads,
   createEventsBatch,
   deleteAthleteMedia,
   declineInvitation,
@@ -1425,6 +1426,48 @@ describe("api client", () => {
 
     const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
     expect(JSON.parse(String(options.body))).toEqual({ kind: "onboarding", scopeId: athleteId });
+  });
+
+  it("lists active chat threads", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [{ id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", title: "Lisa had ice practice" }],
+        pagination: { limit: 5, total: 1, hasMore: false },
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchChatThreads("test-token");
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "http://api.test/api/chat/threads?limit=5&archived=false",
+    );
+    expect(result.items[0]?.title).toBe("Lisa had ice practice");
+  });
+
+  it("lists older chat threads with a before cursor", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const before = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [],
+        pagination: { limit: 5, total: 6, hasMore: false },
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchChatThreads("test-token", { before });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `http://api.test/api/chat/threads?limit=5&archived=false&before=${before}`,
+    );
   });
 
   it("fetches one chat thread", async () => {

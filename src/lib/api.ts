@@ -1,4 +1,4 @@
-import { CHAT_MESSAGES_PAGE_SIZE } from "./constants";
+import { CHAT_MESSAGES_PAGE_SIZE, CHAT_THREADS_PAGE_SIZE } from "./constants";
 import type { AppLocale } from "./locale";
 import type {
   AcceptAthleteInvitationResponse,
@@ -22,6 +22,7 @@ import type {
   ChatMessageListResponse,
   ChatThread,
   ChatThreadKind,
+  ChatThreadListResponse,
   ChatRun,
   Event,
   AthleteStreak,
@@ -1299,6 +1300,22 @@ export async function createChatThread(
 
 export async function fetchChatThread(token: string, threadId: string): Promise<ChatThread> {
   return apiFetch<ChatThread>(token, `/api/chat/threads/${encodeURIComponent(threadId)}`);
+}
+
+export async function fetchChatThreads(
+  token: string,
+  query: { limit?: number; before?: string } = {},
+): Promise<ChatThreadListResponse> {
+  const params = new URLSearchParams({
+    limit: String(query.limit ?? CHAT_THREADS_PAGE_SIZE),
+    archived: "false",
+  });
+
+  if (query.before) {
+    params.set("before", query.before);
+  }
+
+  return apiFetch<ChatThreadListResponse>(token, `/api/chat/threads?${params.toString()}`);
 }
 
 async function fetchChatMessages(

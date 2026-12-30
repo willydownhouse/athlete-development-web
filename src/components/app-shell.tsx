@@ -1,4 +1,8 @@
+import { Suspense } from "react";
+
 import { AppShellClient } from "@/components/app-shell-client";
+import { ChatNavRow } from "@/components/chat/chat-thread-nav-client";
+import { ChatThreadNav } from "@/components/chat/chat-thread-nav";
 import { assertApiAccess } from "@/lib/assert-api-access";
 import { loadAthleteAvatarUrls } from "@/lib/load-athlete-avatar-url";
 import { loadPendingInviteCount } from "@/lib/load-invitation-inbox";
@@ -28,6 +32,17 @@ export async function AppShell(props: AppShellProps) {
       pendingInviteCount={pendingInviteCount}
       locale={locale}
       athleteAvatarUrls={athleteAvatarUrls}
+      chatNav={
+        <Suspense
+          fallback={
+            <Suspense fallback={null}>
+              <ChatNavRow />
+            </Suspense>
+          }
+        >
+          <ChatThreadNav />
+        </Suspense>
+      }
     />
   );
 }

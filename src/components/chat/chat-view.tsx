@@ -15,6 +15,7 @@ import { ChatMessageList } from "@/components/chat/chat-message-list";
 import { ChatTypewriterContent } from "@/components/chat/chat-typewriter-content";
 import { useIncomingAssistantTypewriter } from "@/hooks/use-chat-typewriter";
 import { useAppShellAthletes } from "@/lib/app-shell-context";
+import { useChatThreadList } from "@/lib/chat-thread-list-context";
 import { displayedChatMessages, mergeMessages } from "@/lib/chat-display";
 import {
   chatEmptyIntro,
@@ -110,6 +111,7 @@ export function ChatView({
   loadError,
 }: ChatViewProps) {
   const athletes = useAppShellAthletes();
+  const { upsertFromRun } = useChatThreadList();
   const exampleAthleteName = athletes[0]?.name ?? "";
   const interviewAthleteName =
     athletes.find((athlete) => athlete.id === onboardingAthleteId)?.name ?? "";
@@ -158,6 +160,14 @@ export function ChatView({
     didInitialScroll.current = false;
     setListReady(initialMessages.length === 0);
   }, [threadId, initialMessages, initialHasMore]);
+
+  useEffect(() => {
+    if (!state.run || onboardingAthleteId !== null) {
+      return;
+    }
+
+    upsertFromRun(state.run);
+  }, [onboardingAthleteId, state.run, upsertFromRun]);
 
   useEffect(() => {
     const nextThreadId = state.run?.chatThreadId;

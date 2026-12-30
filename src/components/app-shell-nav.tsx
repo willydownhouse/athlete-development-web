@@ -10,12 +10,10 @@ import { athleteInitials } from "@/components/dashboard/athlete-meta";
 import { navLinkClass } from "@/components/app-shell-nav-styles";
 import {
   activeSidebarAthleteId,
-  CHAT_HREF,
   dashboardHref,
   defaultDashboardHref,
-  isChatPath,
-  isGeneralChat,
 } from "@/components/dashboard/dashboard-nav";
+import { ChatNavNavigateProvider } from "@/lib/chat-thread-list-context";
 import { useAppLocale } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
 import { ONBOARDING_ATHLETE_QUERY_PARAM } from "@/lib/onboarding-chat";
@@ -27,6 +25,7 @@ type AppShellNavProps = {
   selectedAthlete?: Athlete | null;
   athleteAvatarUrls?: Record<string, string>;
   onNavigate?: () => void;
+  chatNav?: ReactNode;
 };
 
 function AthleteNavList({
@@ -133,19 +132,6 @@ function TodayIcon() {
   );
 }
 
-function ChatIcon() {
-  return (
-    <NavIcon>
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M5.5 18.5 4 20.5V7.5A2 2 0 0 1 6 5.5h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8.5z"
-      />
-      <path strokeLinecap="round" d="M8.5 10.5h7M8.5 13.5h4.5" />
-    </NavIcon>
-  );
-}
-
 function AthleteNavListWithSearch(
   props: Omit<Parameters<typeof AthleteNavList>[0], "onboardingAthleteId">,
 ) {
@@ -154,29 +140,13 @@ function AthleteNavListWithSearch(
   return <AthleteNavList {...props} onboardingAthleteId={onboardingAthleteId} />;
 }
 
-function ChatNavLink({ label, onNavigate }: { label: string; onNavigate?: () => void }) {
-  const pathname = usePathname();
-  const onboardingAthleteId = useSearchParams().get(ONBOARDING_ATHLETE_QUERY_PARAM);
-
-  return (
-    <NavLink
-      href={CHAT_HREF}
-      active={isGeneralChat(pathname, onboardingAthleteId)}
-      icon={<ChatIcon />}
-      onNavigate={onNavigate}
-    >
-      {label}
-    </NavLink>
-  );
-}
-
 export function AppShellNav({
   athletes = [],
   selectedAthlete = null,
   athleteAvatarUrls = {},
   onNavigate,
+  chatNav,
 }: AppShellNavProps) {
-  const pathname = usePathname();
   const locale = useAppLocale();
   const messages = getMessages(locale);
   const dashboardLink =
@@ -210,20 +180,7 @@ export function AppShellNav({
         ) : null}
       </div>
 
-      <Suspense
-        fallback={
-          <NavLink
-            href={CHAT_HREF}
-            active={isChatPath(pathname)}
-            icon={<ChatIcon />}
-            onNavigate={onNavigate}
-          >
-            {messages.nav.chat}
-          </NavLink>
-        }
-      >
-        <ChatNavLink onNavigate={onNavigate} label={messages.nav.chat} />
-      </Suspense>
+      <ChatNavNavigateProvider onNavigate={onNavigate}>{chatNav}</ChatNavNavigateProvider>
     </nav>
   );
 }

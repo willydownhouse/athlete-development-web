@@ -45,6 +45,8 @@ export const fi = {
   nav: {
     today: "Tänään",
     chat: "Toby",
+    newChat: "Uusi keskustelu",
+    moreThreads: "Lisää",
     onboarding: "Onboarding",
     usage: "Käyttö",
     invites: "Kutsut",
@@ -512,6 +514,7 @@ export const fi = {
     loadReports: "Raportteja ei voitu ladata",
     loadSports: "Lajeja ei voitu ladata",
     loadChat: "Keskustelua ei voitu ladata",
+    loadThreads: "Keskusteluja ei voitu ladata",
     loadMessages: "Viestejä ei voitu ladata",
     chatThreadMissing: "Keskustelu puuttuu",
     chatThreadNotFound: "Keskustelua ei löytynyt",

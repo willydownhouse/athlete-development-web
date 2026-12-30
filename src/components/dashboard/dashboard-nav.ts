@@ -10,6 +10,16 @@ export const CHAT_HREF = "/chat";
 export function chatThreadHref(threadId: string): string {
   return `${CHAT_HREF}/${encodeURIComponent(threadId)}`;
 }
+
+export function chatThreadIdFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/chat\/([^/]+)\/?$/);
+  if (!match?.[1]) {
+    return null;
+  }
+
+  return decodeURIComponent(match[1]);
+}
+
 export const USAGE_HREF = "/usage";
 export const INVITES_HREF = "/invites";
 export const HISTORY_NAV_LABEL = getMessages("en").nav.history;

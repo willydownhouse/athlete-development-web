@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   athleteEventIdFromPath,
   chatThreadHref,
+  chatThreadIdFromPath,
   athleteMonthlyReportHref,
   athleteOnboardingHref,
   athleteReportsHref,
@@ -72,6 +73,10 @@ describe("chat nav", () => {
       "/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     );
     expect(chatThreadHref("ath/1")).toBe("/chat/ath%2F1");
+    expect(chatThreadIdFromPath("/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    );
+    expect(chatThreadIdFromPath("/chat")).toBeNull();
   });
 
   it("uses Toby as the mobile title", () => {

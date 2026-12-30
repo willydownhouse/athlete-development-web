@@ -43,6 +43,8 @@ export const en = {
   nav: {
     today: "Today",
     chat: "Toby",
+    newChat: "New chat",
+    moreThreads: "More",
     onboarding: "Onboarding",
     usage: "Usage",
     invites: "Invites",
@@ -501,6 +503,7 @@ export const en = {
     loadReports: "Unable to load reports",
     loadSports: "Unable to load sports",
     loadChat: "Unable to load chat",
+    loadThreads: "Unable to load conversations",
     loadMessages: "Unable to load messages",
     chatThreadMissing: "Chat thread is missing",
     chatThreadNotFound: "This conversation could not be found",

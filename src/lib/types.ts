@@ -718,6 +718,15 @@ export type ChatMessageListResponse = {
   };
 };
 
+export type ChatThreadListResponse = {
+  items: ChatThread[];
+  pagination: {
+    limit: number;
+    total: number;
+    hasMore: boolean;
+  };
+};
+
 export function formatCategoryLabel(category: EventCategory): string {
   return category.replace(/_/g, " ");
 }
