@@ -14,6 +14,7 @@ import {
   chatThreadFromSend,
   existingChatThreadForSend,
   insertChatThreadByActivity,
+  mergeChatThreadsByActivity,
   upsertChatThread,
 } from "@/lib/chat-thread-list";
 import type { ChatRun, ChatThread } from "@/lib/types";
@@ -100,10 +101,7 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
   );
 
   const append = useCallback((items: ChatThread[], nextHasMore: boolean) => {
-    setThreads((current) => {
-      const seen = new Set(current.map((thread) => thread.id));
-      return [...current, ...items.filter((item) => !seen.has(item.id))];
-    });
+    setThreads((current) => mergeChatThreadsByActivity(current, items));
     setHasMore(nextHasMore);
     setActiveCursor((current) => items.at(-1)?.id ?? current);
   }, []);
@@ -124,10 +122,7 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const appendArchived = useCallback((items: ChatThread[], nextHasMore: boolean) => {
-    setArchivedThreads((current) => {
-      const seen = new Set(current.map((thread) => thread.id));
-      return [...current, ...items.filter((item) => !seen.has(item.id))];
-    });
+    setArchivedThreads((current) => mergeChatThreadsByActivity(current, items));
     setArchivedHasMore(nextHasMore);
     setArchivedCursor((current) => items.at(-1)?.id ?? current);
   }, []);

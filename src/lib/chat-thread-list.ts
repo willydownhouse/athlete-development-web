@@ -23,6 +23,24 @@ export function insertChatThreadByActivity(
   return [...without.slice(0, index), thread, ...without.slice(index)];
 }
 
+function sortChatThreadsByActivity(threads: ChatThread[]): ChatThread[] {
+  return [...threads].sort((left, right) => {
+    if (left.lastMessageAt === right.lastMessageAt) {
+      return left.id < right.id ? 1 : left.id > right.id ? -1 : 0;
+    }
+
+    return left.lastMessageAt < right.lastMessageAt ? 1 : -1;
+  });
+}
+
+export function mergeChatThreadsByActivity(
+  threads: ChatThread[],
+  items: ChatThread[],
+): ChatThread[] {
+  const seen = new Set(threads.map((thread) => thread.id));
+  return sortChatThreadsByActivity([...threads, ...items.filter((item) => !seen.has(item.id))]);
+}
+
 export function upsertChatThread(threads: ChatThread[], nextThread: ChatThread): ChatThread[] {
   const existing = threads.find((thread) => thread.id === nextThread.id);
   const merged: ChatThread = existing

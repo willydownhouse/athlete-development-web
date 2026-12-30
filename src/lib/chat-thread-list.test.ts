@@ -5,6 +5,7 @@ import {
   chatThreadTitleFromMessage,
   existingChatThreadForSend,
   insertChatThreadByActivity,
+  mergeChatThreadsByActivity,
   upsertChatThread,
 } from "./chat-thread-list";
 import type { ChatThread } from "./types";
@@ -40,6 +41,28 @@ describe("insertChatThreadByActivity", () => {
       "thread-1",
       "thread-2",
       "thread-3",
+    ]);
+  });
+});
+
+describe("mergeChatThreadsByActivity", () => {
+  it("keeps the list ordered when a newer page is appended after an older insert", () => {
+    const current = [
+      thread("thread-1", "First", "2026-09-03T12:00:00.000Z"),
+      thread("thread-2", "Second", "2026-09-02T12:00:00.000Z"),
+      thread("thread-4", "Fourth", "2026-09-01T12:00:00.000Z"),
+    ];
+    const page = [
+      thread("thread-3", "Third", "2026-09-01T18:00:00.000Z"),
+      thread("thread-5", "Fifth", "2026-08-31T12:00:00.000Z"),
+    ];
+
+    expect(mergeChatThreadsByActivity(current, page).map((item) => item.id)).toEqual([
+      "thread-1",
+      "thread-2",
+      "thread-3",
+      "thread-4",
+      "thread-5",
     ]);
   });
 });

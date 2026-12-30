@@ -89,20 +89,18 @@ export async function ChatSection({ searchParams, threadId: requestedThreadId }:
             : passthroughOrGeneric(error, actions.loadChat);
       }
     }
-  } else {
+  } else if (query.kind === "invalid") {
+    loadError = actions.loadMessages;
+  } else if (query.kind === "interview") {
     try {
-      const createdThread =
-        query.kind === "interview"
-          ? await createChatThread(token, { kind: "onboarding", scopeId: query.athleteId })
-          : await createChatThread(token, { kind: "general" });
+      const createdThread = await createChatThread(token, {
+        kind: "onboarding",
+        scopeId: query.athleteId,
+      });
       threadId = createdThread.id;
       thread = createdThread;
     } catch (error) {
       loadError = passthroughOrGeneric(error, actions.loadChat);
-    }
-
-    if (threadId && query.kind === "invalid") {
-      loadError = actions.loadMessages;
     }
   }
 
@@ -136,7 +134,6 @@ export async function ChatSection({ searchParams, threadId: requestedThreadId }:
       nowIso={nowIso}
       onboardingAthleteId={onboardingAthleteId}
       onboardingHasSummary={onboardingHasSummary}
-      replaceUrlOnFirstMessage={!openingExistingThread && onboardingAthleteId === null}
       loadError={loadError}
     />
   );
