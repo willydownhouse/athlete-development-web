@@ -9,7 +9,6 @@ import {
   fetchLatestChatMessages,
 } from "@/lib/api";
 import { getAuthBearerToken } from "@/lib/auth-token";
-import { loadActiveChatThreadsFirstPage } from "@/lib/chat-threads-data";
 import { ONBOARDING_ATHLETE_QUERY_PARAM, onboardingChatQuery } from "@/lib/onboarding-chat";
 import { getRequestTimeZone } from "@/lib/time-zone-server";
 import type { ChatMessage, ChatThread } from "@/lib/types";
@@ -60,14 +59,7 @@ export async function ChatSection({ searchParams, threadId: requestedThreadId }:
   }
 
   if (!openingExistingThread && query.kind === "general") {
-    const firstPage = await loadActiveChatThreadsFirstPage();
-    return (
-      <NewGeneralChatView
-        timeZone={timeZone}
-        nowIso={nowIso}
-        hasActiveThreads={firstPage.items.length > 0}
-      />
-    );
+    return <NewGeneralChatView timeZone={timeZone} nowIso={nowIso} />;
   }
 
   let threadId: string | null = null;

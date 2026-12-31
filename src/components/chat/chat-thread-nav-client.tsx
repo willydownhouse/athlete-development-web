@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   listChatThreadsAction,
@@ -225,15 +225,7 @@ function ThreadRow({
   );
 }
 
-export function ChatThreadNavClient({
-  initialItems,
-  initialHasMore,
-  timeZone,
-}: {
-  initialItems: ChatThread[];
-  initialHasMore: boolean;
-  timeZone: string;
-}) {
+export function ChatThreadNavClient({ timeZone }: { timeZone: string }) {
   const {
     threads,
     hasMore,
@@ -243,7 +235,6 @@ export function ChatThreadNavClient({
     archivedCursor,
     archivedLoaded,
     showArchived,
-    seed,
     append,
     appendArchived,
     applyArchivedState,
@@ -257,10 +248,6 @@ export function ChatThreadNavClient({
   const activeThreadId = chatThreadIdFromPath(pathname);
   const visibleThreads = showArchived ? archivedThreads : threads;
   const visibleHasMore = showArchived ? archivedHasMore : hasMore;
-
-  useEffect(() => {
-    seed(initialItems, initialHasMore);
-  }, [initialHasMore, initialItems, seed]);
 
   async function loadMore() {
     if (loadingMore) {

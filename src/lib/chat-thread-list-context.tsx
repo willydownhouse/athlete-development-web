@@ -29,7 +29,6 @@ type ChatThreadListContextValue = {
   archivedLoaded: boolean;
   archivedThreadIds: ReadonlySet<string>;
   restoredThreadIds: ReadonlySet<string>;
-  seed: (items: ChatThread[], hasMore: boolean) => void;
   append: (items: ChatThread[], hasMore: boolean) => void;
   seedArchived: (items: ChatThread[], hasMore: boolean) => void;
   appendArchived: (items: ChatThread[], hasMore: boolean) => void;
@@ -61,10 +60,22 @@ export function useChatNavNavigate(): (() => void) | undefined {
   return useContext(ChatNavNavigateContext);
 }
 
-export function ChatThreadListProvider({ children }: { children: ReactNode }) {
-  const [threads, setThreads] = useState<ChatThread[]>([]);
-  const [hasMore, setHasMore] = useState(false);
-  const [activeCursor, setActiveCursor] = useState<string | null>(null);
+export function ChatThreadListProvider({
+  initialThreads,
+  initialHasMore,
+  children,
+}: {
+  initialThreads: ChatThread[];
+  initialHasMore: boolean;
+  children: ReactNode;
+}) {
+  const [threads, setThreads] = useState<ChatThread[]>(initialThreads);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [activeCursor, setActiveCursor] = useState<string | null>(
+    initialThreads.at(-1)?.id ?? null,
+  );
+  const [serverThreads, setServerThreads] = useState(initialThreads);
+  const [serverHasMore, setServerHasMore] = useState(initialHasMore);
   const [archivedThreads, setArchivedThreads] = useState<ChatThread[]>([]);
   const [archivedHasMore, setArchivedHasMore] = useState(false);
   const [archivedCursor, setArchivedCursor] = useState<string | null>(null);
@@ -75,7 +86,22 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
   const [showArchived, setShowArchived] = useState(false);
   const newChatViewMountedRef = useRef(false);
   const archivedLoadedRef = useRef(false);
-  const seededRef = useRef(false);
+
+  if (initialThreads !== serverThreads || initialHasMore !== serverHasMore) {
+    setServerThreads(initialThreads);
+    setServerHasMore(initialHasMore);
+    setThreads((current) => {
+      const currentIds = new Set(current.map((thread) => thread.id));
+      return [
+        ...current,
+        ...initialThreads.filter(
+          (item) => !currentIds.has(item.id) && !archivedThreadIds.has(item.id),
+        ),
+      ];
+    });
+    setHasMore((currentHasMore) => currentHasMore || initialHasMore);
+    setActiveCursor((current) => current ?? initialThreads.at(-1)?.id ?? null);
+  }
 
   const startNewChat = useCallback(() => {
     setNewChatGeneration((current) => current + 1);
@@ -85,28 +111,6 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
   const toggleArchivedThreads = useCallback(() => {
     setShowArchived((current) => !current);
   }, []);
-
-  const seed = useCallback(
-    (items: ChatThread[], nextHasMore: boolean) => {
-      setThreads((current) => {
-        if (!seededRef.current && current.length === 0) {
-          return items.filter((item) => !archivedThreadIds.has(item.id));
-        }
-
-        const currentIds = new Set(current.map((thread) => thread.id));
-        return [
-          ...current,
-          ...items.filter((item) => !currentIds.has(item.id) && !archivedThreadIds.has(item.id)),
-        ];
-      });
-      setHasMore((currentHasMore) =>
-        seededRef.current ? currentHasMore || nextHasMore : nextHasMore,
-      );
-      setActiveCursor((current) => current ?? items.at(-1)?.id ?? null);
-      seededRef.current = true;
-    },
-    [archivedThreadIds],
-  );
 
   const append = useCallback((items: ChatThread[], nextHasMore: boolean) => {
     setThreads((current) => mergeChatThreadsByActivity(current, items));
@@ -199,7 +203,6 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
       archivedLoaded,
       archivedThreadIds,
       restoredThreadIds,
-      seed,
       append,
       seedArchived,
       appendArchived,
@@ -225,7 +228,6 @@ export function ChatThreadListProvider({ children }: { children: ReactNode }) {
       hasMore,
       newChatGeneration,
       newChatViewMountedRef,
-      seed,
       seedArchived,
       showArchived,
       startNewChat,

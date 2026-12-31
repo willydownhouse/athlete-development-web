@@ -7,7 +7,7 @@ import { assertApiAccess } from "@/lib/assert-api-access";
 import { loadAthleteAvatarUrls } from "@/lib/load-athlete-avatar-url";
 import { loadPendingInviteCount } from "@/lib/load-invitation-inbox";
 import { getRequestLocale } from "@/lib/locale-server";
-import type { Athlete } from "@/lib/types";
+import type { Athlete, ChatThread } from "@/lib/types";
 
 type AppShellProps = {
   userName: string;
@@ -15,6 +15,8 @@ type AppShellProps = {
   userImage?: string | null;
   isAdmin?: boolean;
   athletes?: Athlete[];
+  initialThreads: ChatThread[];
+  initialHasMore: boolean;
   children: React.ReactNode;
 };
 

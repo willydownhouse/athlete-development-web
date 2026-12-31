@@ -30,7 +30,7 @@ import { getMessages } from "@/lib/messages";
 import { forgetLocalEventVideosOutsideEvent } from "@/lib/local-event-video";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ONBOARDING_ATHLETE_QUERY_PARAM } from "@/lib/onboarding-chat";
-import type { Athlete } from "@/lib/types";
+import type { Athlete, ChatThread } from "@/lib/types";
 
 const mobileHeaderTitleClassName = "min-w-0 truncate text-lg font-semibold text-white";
 
@@ -165,6 +165,8 @@ type AppShellClientProps = {
   isAdmin?: boolean;
   athletes?: Athlete[];
   athleteAvatarUrls?: Record<string, string>;
+  initialThreads: ChatThread[];
+  initialHasMore: boolean;
   pendingInviteCount: number;
   locale: AppLocale;
   chatNav?: React.ReactNode;
@@ -186,6 +188,8 @@ export function AppShellClient({
   isAdmin = false,
   athletes = [],
   athleteAvatarUrls = {},
+  initialThreads,
+  initialHasMore,
   pendingInviteCount,
   locale,
   chatNav,
@@ -228,7 +232,7 @@ export function AppShellClient({
 
   return (
     <LocaleProvider locale={locale}>
-      <ChatThreadListProvider>
+      <ChatThreadListProvider initialThreads={initialThreads} initialHasMore={initialHasMore}>
         <MobileHeaderDetailProvider>
           <div className="scheme-dark flex min-h-svh bg-[#0b0d10] text-white">
             {mobileOpen ? (

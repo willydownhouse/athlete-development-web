@@ -8,15 +8,7 @@ import { ChatView } from "@/components/chat/chat-view";
 import { chatThreadHref, chatThreadIdFromPath } from "@/components/dashboard/dashboard-nav";
 import { useChatThreadList } from "@/lib/chat-thread-list-context";
 
-export function NewGeneralChatView({
-  timeZone,
-  nowIso,
-  hasActiveThreads,
-}: {
-  timeZone: string;
-  nowIso: string;
-  hasActiveThreads: boolean;
-}) {
+export function NewGeneralChatView({ timeZone, nowIso }: { timeZone: string; nowIso: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const { newChatGeneration, newChatViewMountedRef } = useChatThreadList();
@@ -46,7 +38,6 @@ export function NewGeneralChatView({
       hasMore={false}
       timeZone={timeZone}
       nowIso={nowIso}
-      hasActiveThreads={hasActiveThreads}
       replaceUrlOnFirstMessage
     />
   );
