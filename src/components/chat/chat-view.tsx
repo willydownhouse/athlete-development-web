@@ -373,9 +373,11 @@ export function ChatView({
           </button>
         </div>
       ) : !activeThreadId && !replaceUrlOnFirstMessage ? (
-        <p className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-zinc-500">
-          {copy.chat.unavailable}
-        </p>
+        loadError ? null : (
+          <p className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-zinc-500">
+            {copy.chat.unavailable}
+          </p>
+        )
       ) : canSend ? (
         <ChatComposer
           key={composerKey}
