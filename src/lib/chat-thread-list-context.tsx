@@ -92,12 +92,12 @@ export function ChatThreadListProvider({
     setServerHasMore(initialHasMore);
     setThreads((current) => {
       const currentIds = new Set(current.map((thread) => thread.id));
-      return [
-        ...current,
-        ...initialThreads.filter(
+      return mergeChatThreadsByActivity(
+        current,
+        initialThreads.filter(
           (item) => !currentIds.has(item.id) && !archivedThreadIds.has(item.id),
         ),
-      ];
+      );
     });
     setHasMore((currentHasMore) => currentHasMore || initialHasMore);
     setActiveCursor((current) => current ?? initialThreads.at(-1)?.id ?? null);

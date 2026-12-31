@@ -65,6 +65,21 @@ describe("mergeChatThreadsByActivity", () => {
       "thread-5",
     ]);
   });
+
+  it("places a newer refreshed thread in activity order and keeps the client copy", () => {
+    const current = [
+      thread("thread-1", "Client title", "2026-09-02T12:00:00.000Z"),
+      thread("thread-3", "Third", "2026-09-01T12:00:00.000Z"),
+    ];
+    const refreshed = [
+      thread("thread-2", "Server title", "2026-09-03T12:00:00.000Z"),
+      thread("thread-1", "Server title", "2026-09-02T12:00:00.000Z"),
+    ];
+
+    const merged = mergeChatThreadsByActivity(current, refreshed);
+    expect(merged.map((item) => item.id)).toEqual(["thread-2", "thread-1", "thread-3"]);
+    expect(merged[1]?.title).toBe("Client title");
+  });
 });
 
 describe("upsertChatThread", () => {
