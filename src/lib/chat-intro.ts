@@ -23,6 +23,13 @@ export function chatEmptyIntro(locale: AppLocale = DEFAULT_APP_LOCALE): string {
   return getMessages(locale).chat.emptyIntro;
 }
 
+export function chatGeneralEmptyIntro(
+  hasActiveThreads: boolean,
+  locale: AppLocale = DEFAULT_APP_LOCALE,
+): string {
+  return hasActiveThreads ? getMessages(locale).chat.emptyHelp : chatEmptyIntro(locale);
+}
+
 export function chatOnboardingIntro(
   athleteName: string,
   locale: AppLocale = DEFAULT_APP_LOCALE,

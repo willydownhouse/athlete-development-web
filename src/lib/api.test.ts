@@ -6,6 +6,9 @@ import {
   createAthleteInvitation,
   createAthleteMediaUploadIntent,
   createChatThread,
+  fetchChatThread,
+  fetchChatThreads,
+  patchChatThread,
   createEventsBatch,
   deleteAthleteMedia,
   declineInvitation,
@@ -37,8 +40,6 @@ import {
   fetchEventItemTypesChildTypes,
   fetchEventItemTypesMetricDefinitions,
   fetchEvents,
-  fetchOnboardingChatMessages,
-  fetchScopedChatMessages,
   fetchInvitationInbox,
   fetchLatestChatMessages,
   fetchMonthlyUsage,
@@ -1354,13 +1355,18 @@ describe("api client", () => {
     expect(result.items).toHaveLength(2);
   });
 
-  it("creates the current chat thread", async () => {
+  it("creates a general chat thread", async () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
 
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
         id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        kind: "general",
+        scopeId: null,
+        title: null,
+        lastMessageAt: "2026-09-01T12:00:00.000Z",
+        archivedAt: null,
         createdAt: "2026-09-01T12:00:00.000Z",
         updatedAt: "2026-09-01T12:00:00.000Z",
       }),
@@ -1368,7 +1374,7 @@ describe("api client", () => {
 
     vi.stubGlobal("fetch", fetchMock);
 
-    const thread = await createChatThread("test-token");
+    const thread = await createChatThread("test-token", { kind: "general" });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[0]).toBe("http://api.test/api/chat/threads");
@@ -1376,7 +1382,160 @@ describe("api client", () => {
     expect(options.method).toBe("POST");
     expect(options.cache).toBe("no-store");
     expect(new Headers(options.headers).get("Authorization")).toBe("Bearer test-token");
+    expect(JSON.parse(String(options.body))).toEqual({ kind: "general" });
     expect(thread.id).toBe("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+    expect(thread.kind).toBe("general");
+  });
+
+  it("creates an event chat thread", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const eventId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        kind: "event",
+        scopeId: eventId,
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await createChatThread("test-token", { kind: "event", scopeId: eventId });
+
+    const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(String(options.body))).toEqual({ kind: "event", scopeId: eventId });
+  });
+
+  it("creates an onboarding chat thread", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const athleteId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        kind: "onboarding",
+        scopeId: athleteId,
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await createChatThread("test-token", { kind: "onboarding", scopeId: athleteId });
+
+    const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(String(options.body))).toEqual({ kind: "onboarding", scopeId: athleteId });
+  });
+
+  it("lists active chat threads", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [{ id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", title: "Lisa had ice practice" }],
+        pagination: { limit: 5, total: 1, hasMore: false },
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchChatThreads("test-token");
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "http://api.test/api/chat/threads?limit=5&archived=false",
+    );
+    expect(result.items[0]?.title).toBe("Lisa had ice practice");
+  });
+
+  it("lists older chat threads with a before cursor", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const before = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [],
+        pagination: { limit: 5, total: 6, hasMore: false },
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchChatThreads("test-token", { before });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `http://api.test/api/chat/threads?limit=5&archived=false&before=${before}`,
+    );
+  });
+
+  it("lists archived chat threads", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [],
+        pagination: { limit: 5, total: 0, hasMore: false },
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchChatThreads("test-token", { archived: true });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "http://api.test/api/chat/threads?limit=5&archived=true",
+    );
+  });
+
+  it("archives a chat thread", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const threadId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: threadId,
+        kind: "general",
+        archivedAt: "2026-09-02T12:00:00.000Z",
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    const thread = await patchChatThread("test-token", threadId, { archived: true });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`http://api.test/api/chat/threads/${threadId}`);
+    const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(options.method).toBe("PATCH");
+    expect(JSON.parse(String(options.body))).toEqual({ archived: true });
+    expect(thread.archivedAt).toBe("2026-09-02T12:00:00.000Z");
+  });
+
+  it("fetches one chat thread", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+
+    const threadId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: threadId,
+        kind: "general",
+        scopeId: null,
+      }),
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    const thread = await fetchChatThread("test-token", threadId);
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`http://api.test/api/chat/threads/${threadId}`);
+    const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(options.cache).toBe("no-store");
+    expect(thread.id).toBe(threadId);
   });
 
   it("fetches chat messages", async () => {
@@ -1397,13 +1556,10 @@ describe("api client", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      `http://api.test/api/chat/threads/${threadId}/messages?limit=20&excludeCapabilities=event_update&excludeCapabilities=onboarding`,
+      `http://api.test/api/chat/threads/${threadId}/messages?limit=20`,
     );
     const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
-    expect(options.cache).toBe("force-cache");
-    expect(options.next).toEqual({
-      tags: [`chat-messages-${threadId}`],
-    });
+    expect(options.cache).toBe("no-store");
     expect(result.items[0]?.id).toBe("msg-1");
   });
 
@@ -1425,64 +1581,35 @@ describe("api client", () => {
     const result = await fetchOlderChatMessages("test-token", threadId, before);
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      `http://api.test/api/chat/threads/${threadId}/messages?limit=20&excludeCapabilities=event_update&excludeCapabilities=onboarding&before=${before}`,
+      `http://api.test/api/chat/threads/${threadId}/messages?limit=20&before=${before}`,
     );
     const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
     expect(options.cache).toBe("no-store");
     expect(result.items[0]?.id).toBe("msg-0");
   });
 
-  it("fetches onboarding interview messages for one athlete", async () => {
+  it("fetches the latest chat messages without a before cursor", async () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
 
     const threadId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-    const athleteId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
-    const before = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
-        items: [{ id: "msg-interview" }],
+        items: [{ id: "msg-latest" }],
         pagination: { limit: 20, total: 1, hasMore: false },
       }),
     });
 
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await fetchOnboardingChatMessages("test-token", threadId, athleteId, {
-      before,
-    });
+    const result = await fetchOlderChatMessages("test-token", threadId);
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      `http://api.test/api/chat/threads/${threadId}/messages?limit=20&capability=onboarding&athleteId=${athleteId}&before=${before}`,
+      `http://api.test/api/chat/threads/${threadId}/messages?limit=20`,
     );
     const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
     expect(options.cache).toBe("no-store");
-    expect(result.items[0]?.id).toBe("msg-interview");
-  });
-
-  it("fetches focused event chat messages", async () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
-
-    const threadId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-    const focusedEventId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        items: [{ id: "msg-focus" }],
-        pagination: { limit: 20, total: 1, hasMore: false },
-      }),
-    });
-
-    vi.stubGlobal("fetch", fetchMock);
-
-    const result = await fetchScopedChatMessages("test-token", threadId, "event", focusedEventId);
-
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      `http://api.test/api/chat/threads/${threadId}/messages?limit=20&capability=event_update&scope=event&scopeId=${focusedEventId}`,
-    );
-    const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
-    expect(options.cache).toBe("no-store");
-    expect(result.items[0]?.id).toBe("msg-focus");
+    expect(result.items[0]?.id).toBe("msg-latest");
   });
 
   it("submits a chat message with timezone", async () => {
@@ -1523,11 +1650,10 @@ describe("api client", () => {
     expect(run.status).toBe("completed");
   });
 
-  it("submits a focused event update message", async () => {
+  it("submits a chat message without event or onboarding scope fields", async () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
 
     const threadId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-    const eventId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       status: 201,
@@ -1550,41 +1676,6 @@ describe("api client", () => {
       clientRequestId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
       timeZone: "Europe/Helsinki",
       locale: "fi" as const,
-      eventId,
-    };
-    await submitChatMessage("test-token", threadId, body);
-
-    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual(body);
-  });
-
-  it("submits an onboarding interview message for one athlete", async () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
-
-    const threadId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-    const onboardingAthleteId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 201,
-      json: async () => ({
-        id: "run-onboarding",
-        chatThreadId: threadId,
-        status: "completed",
-        failureCode: null,
-        failureMessage: null,
-        userMessage: { id: "msg-1", role: "user", content: "I'm ready." },
-        assistantMessage: { id: "msg-2", role: "assistant", content: "Let's begin." },
-        toolCalls: [],
-      }),
-    });
-
-    vi.stubGlobal("fetch", fetchMock);
-
-    const body = {
-      content: "I'm ready.",
-      clientRequestId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-      timeZone: "Europe/Helsinki",
-      locale: "en" as const,
-      onboardingAthleteId,
     };
     await submitChatMessage("test-token", threadId, body);
 

@@ -3,35 +3,43 @@
 import Link from "next/link";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { chatThreadHref } from "@/components/dashboard/dashboard-nav";
+
 import {
   loadOlderChatMessagesAction,
   sendChatMessageAction,
+  setChatThreadArchivedAction,
+  type SendChatMessageState,
 } from "@/app/(authenticated)/chat/actions";
 import { FormMessage } from "@/components/admin/form-message";
 import { ChatComposer } from "@/components/chat/chat-composer";
+import { ChatMarkdown } from "@/components/chat/chat-markdown";
 import { ChatMessageList } from "@/components/chat/chat-message-list";
-import { ChatTypewriterContent } from "@/components/chat/chat-typewriter-content";
 import { useIncomingAssistantTypewriter } from "@/hooks/use-chat-typewriter";
 import { useAppShellAthletes } from "@/lib/app-shell-context";
+import { useChatThreadList } from "@/lib/chat-thread-list-context";
 import { displayedChatMessages, mergeMessages } from "@/lib/chat-display";
 import {
   chatEmptyIntro,
+  chatGeneralEmptyIntro,
   chatEventLoggingExample,
   chatOnboardingIntro,
   chatOnboardingUpdateIntro,
 } from "@/lib/chat-intro";
 import { useAppLocale } from "@/lib/locale-context";
 import { getMessages } from "@/lib/messages";
-import type { ChatMessage } from "@/lib/types";
+import type { ChatMessage, ChatThread } from "@/lib/types";
 
 type ChatViewProps = {
   threadId: string | null;
+  thread?: ChatThread | null;
   messages: ChatMessage[];
   hasMore: boolean;
   timeZone: string;
   nowIso: string;
   onboardingAthleteId?: string | null;
   onboardingHasSummary?: boolean;
+  replaceUrlOnFirstMessage?: boolean;
   loadError?: string | null;
 };
 
@@ -42,7 +50,7 @@ function ChatIntroMessage({ heading, content }: { heading: string; content: stri
     <article className="flex justify-start">
       <div className="max-w-[85%] py-1">
         <h2 className="sr-only">{heading}</h2>
-        <ChatTypewriterContent content={content} />
+        <ChatMarkdown content={content} />
       </div>
     </article>
   );
@@ -71,13 +79,16 @@ function ChatEmptyState({
   athleteName,
   onboarding,
   onboardingHasSummary,
+  generalChat,
 }: {
   athleteName: string;
   onboarding: boolean;
   onboardingHasSummary: boolean;
+  generalChat: boolean;
 }) {
   const locale = useAppLocale();
   const messages = getMessages(locale);
+  const { threads } = useChatThreadList();
 
   return (
     <div className="flex flex-1 flex-col justify-center py-6">
@@ -88,7 +99,9 @@ function ChatEmptyState({
             ? onboardingHasSummary
               ? chatOnboardingUpdateIntro(athleteName, locale)
               : chatOnboardingIntro(athleteName, locale)
-            : chatEmptyIntro(locale)
+            : generalChat
+              ? chatGeneralEmptyIntro(threads.length > 0, locale)
+              : chatEmptyIntro(locale)
         }
       />
     </div>
@@ -97,20 +110,46 @@ function ChatEmptyState({
 
 export function ChatView({
   threadId,
+  thread = null,
   messages: initialMessages,
   hasMore: initialHasMore,
   timeZone,
   nowIso,
   onboardingAthleteId = null,
   onboardingHasSummary = false,
+  replaceUrlOnFirstMessage = false,
   loadError,
 }: ChatViewProps) {
   const athletes = useAppShellAthletes();
+  const { applyArchivedState, archivedThreadIds, restoredThreadIds, upsertFromRun } =
+    useChatThreadList();
+  const [unarchiving, setUnarchiving] = useState(false);
   const exampleAthleteName = athletes[0]?.name ?? "";
   const interviewAthleteName =
     athletes.find((athlete) => athlete.id === onboardingAthleteId)?.name ?? "";
   const canSend = athletes.length > 0;
-  const [state, formAction, isPending] = useActionState(sendChatMessageAction, {});
+  const [createdThreadId, setCreatedThreadId] = useState<string | null>(threadId);
+  const activeThreadId = createdThreadId ?? threadId;
+  const archived =
+    (activeThreadId !== null && archivedThreadIds.has(activeThreadId)) ||
+    (Boolean(thread?.archivedAt) &&
+      thread?.id === activeThreadId &&
+      !restoredThreadIds.has(thread.id));
+  const sendChatMessageAndUpdateList = useCallback(
+    async (prevState: SendChatMessageState, formData: FormData) => {
+      const result = await sendChatMessageAction(prevState, formData);
+      const nextThreadId = result.run?.chatThreadId ?? result.threadId;
+      if (nextThreadId) {
+        setCreatedThreadId(nextThreadId);
+      }
+      if (result.run && onboardingAthleteId === null) {
+        upsertFromRun(result.run, thread);
+      }
+      return result;
+    },
+    [onboardingAthleteId, thread, upsertFromRun],
+  );
+  const [state, formAction, isPending] = useActionState(sendChatMessageAndUpdateList, {});
   const [messages, setMessages] = useState(initialMessages);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -124,7 +163,6 @@ export function ChatView({
   const didInitialScroll = useRef(false);
   const loadingOlderRef = useRef(false);
   const wasPending = useRef(false);
-  const seededThreadId = useRef(threadId);
   const typewriterMessageId = useIncomingAssistantTypewriter(
     isPending,
     state.run?.assistantMessage?.id ?? null,
@@ -135,25 +173,38 @@ export function ChatView({
         ? {
             content: pendingContent,
             clientRequestId: pendingRequestId,
-            threadId: threadId ?? "",
+            threadId: activeThreadId ?? "",
             createdAt: nowIso,
           }
         : null;
 
     return displayedChatMessages({ messages, run: state.run, pending });
-  }, [isPending, messages, nowIso, pendingContent, pendingRequestId, state.run, threadId]);
+  }, [activeThreadId, isPending, messages, nowIso, pendingContent, pendingRequestId, state.run]);
 
-  useEffect(() => {
-    if (threadId === seededThreadId.current) {
+  async function unarchiveOpenThread() {
+    if (!activeThreadId || unarchiving) {
       return;
     }
 
-    seededThreadId.current = threadId;
-    setMessages(initialMessages);
-    setHasMore(initialHasMore);
-    didInitialScroll.current = false;
-    setListReady(initialMessages.length === 0);
-  }, [threadId, initialMessages, initialHasMore]);
+    setUnarchiving(true);
+    const result = await setChatThreadArchivedAction(activeThreadId, false);
+    if (result.thread) {
+      applyArchivedState(result.thread);
+    }
+    setUnarchiving(false);
+  }
+
+  useEffect(() => {
+    const nextThreadId = state.run?.chatThreadId;
+    if (!replaceUrlOnFirstMessage || !nextThreadId) {
+      return;
+    }
+
+    const nextPath = chatThreadHref(nextThreadId);
+    if (window.location.pathname !== nextPath) {
+      window.history.replaceState(null, "", nextPath);
+    }
+  }, [replaceUrlOnFirstMessage, state.run]);
 
   const pinListToBottom = useCallback(() => {
     const list = listRef.current;
@@ -185,7 +236,13 @@ export function ChatView({
 
   const loadOlder = useCallback(async () => {
     const beforeId = messages[0]?.id;
-    if (!threadId || !hasMore || loadingOlderRef.current || messages.length === 0 || !beforeId) {
+    if (
+      !activeThreadId ||
+      !hasMore ||
+      loadingOlderRef.current ||
+      messages.length === 0 ||
+      !beforeId
+    ) {
       return;
     }
 
@@ -197,11 +254,7 @@ export function ChatView({
     setLoadingOlder(true);
     setOlderError(null);
 
-    const result = await loadOlderChatMessagesAction(
-      threadId,
-      beforeId,
-      onboardingAthleteId ?? undefined,
-    );
+    const result = await loadOlderChatMessagesAction(activeThreadId, beforeId);
 
     if (result.error || !result.items) {
       setOlderError(result.error ?? copy.actions.loadOlderMessages);
@@ -222,7 +275,7 @@ export function ChatView({
 
       list.scrollTop = previousTop + (list.scrollHeight - previousHeight);
     });
-  }, [copy.actions.loadOlderMessages, hasMore, messages, onboardingAthleteId, threadId]);
+  }, [activeThreadId, copy.actions.loadOlderMessages, hasMore, messages]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -287,6 +340,7 @@ export function ChatView({
                 athleteName={onboardingAthleteId ? interviewAthleteName : exampleAthleteName}
                 onboarding={onboardingAthleteId !== null}
                 onboardingHasSummary={onboardingAthleteId !== null && onboardingHasSummary}
+                generalChat={replaceUrlOnFirstMessage}
               />
             ) : (
               <ChatNeedsAthleteState />
@@ -311,17 +365,27 @@ export function ChatView({
         </div>
       ) : null}
 
-      {!threadId ? (
-        <p className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-zinc-500">
-          {copy.chat.unavailable}
-        </p>
-      ) : canSend ? (
+      {archived ? (
+        <div className="shrink-0 space-y-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <p className="text-sm text-zinc-400">{copy.chat.archivedReadOnly}</p>
+          <button
+            type="button"
+            onClick={() => {
+              void unarchiveOpenThread();
+            }}
+            disabled={unarchiving}
+            className="inline-flex w-full items-center justify-center rounded-xl bg-[#b7d7ec] px-4 py-3 text-sm font-medium text-[#1a2430] transition hover:bg-[#c5dff0] disabled:opacity-50"
+          >
+            {copy.nav.unarchiveThread}
+          </button>
+        </div>
+      ) : !activeThreadId && !replaceUrlOnFirstMessage ? null : canSend ? (
         <ChatComposer
           key={composerKey}
-          threadId={threadId}
+          threadId={activeThreadId}
+          startGeneralThread={replaceUrlOnFirstMessage}
           formAction={formAction}
           isPending={isPending}
-          onboardingAthleteId={onboardingAthleteId ?? undefined}
           examplePlaceholder={
             onboardingAthleteId
               ? onboardingHasSummary

@@ -1,4 +1,4 @@
-import { CHAT_MESSAGES_PAGE_SIZE } from "./constants";
+import { CHAT_MESSAGES_PAGE_SIZE, CHAT_THREADS_PAGE_SIZE } from "./constants";
 import type { AppLocale } from "./locale";
 import type {
   AcceptAthleteInvitationResponse,
@@ -21,6 +21,8 @@ import type {
   AthleteProfileFieldUpdate,
   ChatMessageListResponse,
   ChatThread,
+  ChatThreadKind,
+  ChatThreadListResponse,
   ChatRun,
   Event,
   AthleteStreak,
@@ -51,12 +53,7 @@ import type {
   SportStats,
   UserRole,
 } from "./types";
-import {
-  athleteEventsCacheTag,
-  chatMessagesCacheTag,
-  eventCacheTag,
-  EVENT_TYPES_CACHE_TAG,
-} from "./cache-tags";
+import { athleteEventsCacheTag, eventCacheTag, EVENT_TYPES_CACHE_TAG } from "./cache-tags";
 
 /** Event types are admin config; busted on admin writes via EVENT_TYPES_CACHE_TAG. */
 const EVENT_TYPES_REVALIDATE_SECONDS = 60 * 60;
@@ -1287,22 +1284,59 @@ export async function deleteAthleteMedia(
   );
 }
 
-export async function createChatThread(token: string): Promise<ChatThread> {
+export type CreateChatThreadInput =
+  | { kind: Extract<ChatThreadKind, "general"> }
+  | { kind: Extract<ChatThreadKind, "event" | "onboarding">; scopeId: string };
+
+export async function createChatThread(
+  token: string,
+  body: CreateChatThreadInput,
+): Promise<ChatThread> {
   return apiFetch<ChatThread>(token, "/api/chat/threads", {
     method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchChatThread(token: string, threadId: string): Promise<ChatThread> {
+  return apiFetch<ChatThread>(token, `/api/chat/threads/${encodeURIComponent(threadId)}`);
+}
+
+export async function fetchChatThreads(
+  token: string,
+  query: { limit?: number; before?: string; archived?: boolean } = {},
+): Promise<ChatThreadListResponse> {
+  const params = new URLSearchParams({
+    limit: String(query.limit ?? CHAT_THREADS_PAGE_SIZE),
+    archived: query.archived ? "true" : "false",
+  });
+
+  if (query.before) {
+    params.set("before", query.before);
+  }
+
+  return apiFetch<ChatThreadListResponse>(token, `/api/chat/threads?${params.toString()}`);
+}
+
+export async function patchChatThread(
+  token: string,
+  threadId: string,
+  body: { archived: boolean },
+): Promise<ChatThread> {
+  return apiFetch<ChatThread>(token, `/api/chat/threads/${encodeURIComponent(threadId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
   });
 }
 
 async function fetchChatMessages(
   token: string,
   threadId: string,
-  options: { limit: number; before?: string; cache: RequestCache },
+  options: { limit: number; before?: string },
 ): Promise<ChatMessageListResponse> {
   const params = new URLSearchParams({
     limit: String(options.limit),
   });
-  params.append("excludeCapabilities", "event_update");
-  params.append("excludeCapabilities", "onboarding");
 
   if (options.before) {
     params.set("before", options.before);
@@ -1314,14 +1348,7 @@ async function fetchChatMessages(
       headers: {
         Authorization: `Bearer ${token}`,
       },
-      cache: options.cache,
-      ...(options.cache === "force-cache"
-        ? {
-            next: {
-              tags: [chatMessagesCacheTag(threadId)],
-            },
-          }
-        : {}),
+      cache: "no-store",
     },
   );
 
@@ -1337,84 +1364,16 @@ export async function fetchLatestChatMessages(
   threadId: string,
   limit: number = CHAT_MESSAGES_PAGE_SIZE,
 ): Promise<ChatMessageListResponse> {
-  return fetchChatMessages(token, threadId, { limit, cache: "force-cache" });
+  return fetchChatMessages(token, threadId, { limit });
 }
 
 export async function fetchOlderChatMessages(
   token: string,
   threadId: string,
-  before: string,
+  before?: string,
   limit: number = CHAT_MESSAGES_PAGE_SIZE,
 ): Promise<ChatMessageListResponse> {
-  return fetchChatMessages(token, threadId, { limit, before, cache: "no-store" });
-}
-
-export async function fetchOnboardingChatMessages(
-  token: string,
-  threadId: string,
-  athleteId: string,
-  options: { limit?: number; before?: string } = {},
-): Promise<ChatMessageListResponse> {
-  const params = new URLSearchParams({
-    limit: String(options.limit ?? CHAT_MESSAGES_PAGE_SIZE),
-    capability: "onboarding",
-    athleteId,
-  });
-
-  if (options.before) {
-    params.set("before", options.before);
-  }
-
-  const response = await fetch(
-    `${getApiBaseUrl()}/api/chat/threads/${encodeURIComponent(threadId)}/messages?${params.toString()}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
-    },
-  );
-
-  if (!response.ok) {
-    throw await parseApiError(response);
-  }
-
-  return response.json() as Promise<ChatMessageListResponse>;
-}
-
-export async function fetchScopedChatMessages(
-  token: string,
-  threadId: string,
-  scope: "event",
-  scopeId: string,
-  options: { limit?: number; before?: string } = {},
-): Promise<ChatMessageListResponse> {
-  const params = new URLSearchParams({
-    limit: String(options.limit ?? CHAT_MESSAGES_PAGE_SIZE),
-    capability: "event_update",
-    scope,
-    scopeId,
-  });
-
-  if (options.before) {
-    params.set("before", options.before);
-  }
-
-  const response = await fetch(
-    `${getApiBaseUrl()}/api/chat/threads/${encodeURIComponent(threadId)}/messages?${params.toString()}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
-    },
-  );
-
-  if (!response.ok) {
-    throw await parseApiError(response);
-  }
-
-  return response.json() as Promise<ChatMessageListResponse>;
+  return fetchChatMessages(token, threadId, { limit, before });
 }
 
 export async function submitChatMessage(
@@ -1425,8 +1384,6 @@ export async function submitChatMessage(
     clientRequestId: string;
     timeZone: string;
     locale: AppLocale;
-    eventId?: string;
-    onboardingAthleteId?: string;
   },
 ): Promise<ChatRun> {
   return apiFetch<ChatRun>(token, `/api/chat/threads/${encodeURIComponent(threadId)}/messages`, {

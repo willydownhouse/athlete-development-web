@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   chatEmptyIntro,
+  chatGeneralEmptyIntro,
   chatEventLoggingExample,
   chatEventUpdateExample,
   chatExampleAthleteName,
@@ -121,5 +122,19 @@ describe("chatEmptyIntro", () => {
     expect(chatEmptyIntro("fi")).toContain(
       "Voin esimerkiksi suunnitella ja kirjata harjoitteluasi. Voin myös opastaa sinua tämän sovelluksen käytössä. Kysy vain, olen täällä auttamassa!",
     );
+  });
+});
+
+describe("chatGeneralEmptyIntro", () => {
+  it("keeps the Toby introduction when there are no active threads", () => {
+    expect(chatGeneralEmptyIntro(false)).toBe(chatEmptyIntro());
+    expect(chatGeneralEmptyIntro(false)).toContain("🙂");
+    expect(chatGeneralEmptyIntro(false, "fi")).toBe(chatEmptyIntro("fi"));
+    expect(chatGeneralEmptyIntro(false, "fi")).toContain("🙂");
+  });
+
+  it("asks how it can help when active threads already exist", () => {
+    expect(chatGeneralEmptyIntro(true)).toBe("How can I help you today?");
+    expect(chatGeneralEmptyIntro(true, "fi")).toBe("Miten voin auttaa sinua tänään?");
   });
 });

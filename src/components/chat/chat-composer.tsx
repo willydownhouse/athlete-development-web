@@ -56,14 +56,14 @@ function SendPendingIcon() {
 }
 
 type ChatComposerProps = {
-  threadId: string;
+  threadId?: string | null;
+  startGeneralThread?: boolean;
   formAction: (formData: FormData) => void;
   isPending: boolean;
   disabled?: boolean;
   examplePlaceholder?: string;
   eventId?: string;
   athleteId?: string;
-  onboardingAthleteId?: string;
   messageFieldId?: string;
   hideFieldLabel?: boolean;
   formClassName?: string;
@@ -76,14 +76,14 @@ function resizeTextarea(textarea: HTMLTextAreaElement) {
 }
 
 export function ChatComposer({
-  threadId,
+  threadId = null,
+  startGeneralThread = false,
   formAction,
   isPending,
   disabled = false,
   examplePlaceholder,
   eventId,
   athleteId,
-  onboardingAthleteId,
   messageFieldId = "chat-message",
   hideFieldLabel = false,
   formClassName = "shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
@@ -134,12 +134,12 @@ export function ChatComposer({
 
   return (
     <form action={formAction} onSubmit={handleSubmit} className={formClassName}>
-      <input type="hidden" name="threadId" value={threadId} />
+      {threadId ? <input type="hidden" name="threadId" value={threadId} /> : null}
+      {startGeneralThread && !threadId ? (
+        <input type="hidden" name="startGeneralThread" value="1" />
+      ) : null}
       {eventId ? <input type="hidden" name="eventId" value={eventId} /> : null}
       {athleteId ? <input type="hidden" name="athleteId" value={athleteId} /> : null}
-      {onboardingAthleteId ? (
-        <input type="hidden" name="onboardingAthleteId" value={onboardingAthleteId} />
-      ) : null}
       <input type="hidden" name="clientRequestId" defaultValue="" />
       {hideFieldLabel ? null : (
         <label htmlFor={messageFieldId} className="sr-only">

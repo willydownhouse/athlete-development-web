@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   athleteEventIdFromPath,
+  chatThreadHref,
+  chatThreadIdFromPath,
+  shouldResetNewChatUrl,
   athleteMonthlyReportHref,
   athleteOnboardingHref,
   athleteReportsHref,
@@ -62,12 +65,34 @@ describe("chat nav", () => {
   it("treats /chat as the chat path", () => {
     expect(isChatPath("/chat")).toBe(true);
     expect(isChatPath("/chat/")).toBe(true);
+    expect(isChatPath("/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(true);
     expect(isChatPath("/dashboard")).toBe(false);
+  });
+
+  it("opens a thread page", () => {
+    expect(chatThreadHref("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(
+      "/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    );
+    expect(chatThreadHref("ath/1")).toBe("/chat/ath%2F1");
+    expect(chatThreadIdFromPath("/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    );
+    expect(chatThreadIdFromPath("/chat")).toBeNull();
+    expect(
+      chatThreadIdFromPath("/athlete/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dashboard"),
+    ).toBeNull();
+  });
+
+  it("resets the URL to /chat only when the new-chat view is mounted", () => {
+    expect(shouldResetNewChatUrl(true, "/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(true);
+    expect(shouldResetNewChatUrl(false, "/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(false);
+    expect(shouldResetNewChatUrl(true, "/chat")).toBe(false);
   });
 
   it("uses Toby as the mobile title", () => {
     expect(appShellMobileTitle("/chat")).toBe("Toby");
     expect(appShellMobileTitle("/chat", "fi")).toBe("Toby");
+    expect(appShellMobileTitle("/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe("Toby");
   });
 
   it("recognizes the onboarding interview as a separate chat", () => {
@@ -83,6 +108,7 @@ describe("chat nav", () => {
     expect(isOnboardingChat("/dashboard", athleteId)).toBe(false);
     expect(appShellMobileTitle("/chat")).toBe("Toby");
     expect(isGeneralChat("/chat", null)).toBe(true);
+    expect(isGeneralChat("/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", null)).toBe(true);
     expect(isGeneralChat("/chat", athleteId)).toBe(false);
     expect(isGeneralChat("/dashboard", null)).toBe(false);
     expect(activeSidebarAthleteId("/chat", athleteId)).toBe(athleteId);

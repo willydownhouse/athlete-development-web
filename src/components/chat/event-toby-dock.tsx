@@ -88,7 +88,7 @@ export function EventTobyDock({
     }
     setHistoryError(null);
 
-    const result = await loadFocusedEventChatMessagesAction(threadId, eventId, before);
+    const result = await loadFocusedEventChatMessagesAction(threadId, before);
 
     if (result.error || !result.items) {
       setHistoryError(result.error ?? messages.actions.loadEarlierUpdates);

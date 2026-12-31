@@ -35,7 +35,7 @@ export async function EventTobySection({ athleteId, eventId }: EventTobySectionP
   let loadError: string | null = null;
 
   try {
-    const thread = await createChatThread(token);
+    const thread = await createChatThread(token, { kind: "event", scopeId: eventId });
     threadId = thread.id;
   } catch (error) {
     loadError = passthroughOrGeneric(error, actions.loadChat);
