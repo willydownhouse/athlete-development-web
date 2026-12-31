@@ -21,6 +21,7 @@ import { useChatThreadList } from "@/lib/chat-thread-list-context";
 import { displayedChatMessages, mergeMessages } from "@/lib/chat-display";
 import {
   chatEmptyIntro,
+  chatGeneralEmptyIntro,
   chatEventLoggingExample,
   chatOnboardingIntro,
   chatOnboardingUpdateIntro,
@@ -39,6 +40,7 @@ type ChatViewProps = {
   onboardingAthleteId?: string | null;
   onboardingHasSummary?: boolean;
   replaceUrlOnFirstMessage?: boolean;
+  hasActiveThreads?: boolean;
   loadError?: string | null;
 };
 
@@ -78,13 +80,18 @@ function ChatEmptyState({
   athleteName,
   onboarding,
   onboardingHasSummary,
+  hasActiveThreads,
 }: {
   athleteName: string;
   onboarding: boolean;
   onboardingHasSummary: boolean;
+  hasActiveThreads?: boolean;
 }) {
   const locale = useAppLocale();
   const messages = getMessages(locale);
+  const { threads } = useChatThreadList();
+  const returningGeneralChat =
+    hasActiveThreads !== undefined && (hasActiveThreads || threads.length > 0);
 
   return (
     <div className="flex flex-1 flex-col justify-center py-6">
@@ -95,7 +102,9 @@ function ChatEmptyState({
             ? onboardingHasSummary
               ? chatOnboardingUpdateIntro(athleteName, locale)
               : chatOnboardingIntro(athleteName, locale)
-            : chatEmptyIntro(locale)
+            : hasActiveThreads === undefined
+              ? chatEmptyIntro(locale)
+              : chatGeneralEmptyIntro(returningGeneralChat, locale)
         }
       />
     </div>
@@ -112,6 +121,7 @@ export function ChatView({
   onboardingAthleteId = null,
   onboardingHasSummary = false,
   replaceUrlOnFirstMessage = false,
+  hasActiveThreads,
   loadError,
 }: ChatViewProps) {
   const athletes = useAppShellAthletes();
@@ -334,6 +344,7 @@ export function ChatView({
                 athleteName={onboardingAthleteId ? interviewAthleteName : exampleAthleteName}
                 onboarding={onboardingAthleteId !== null}
                 onboardingHasSummary={onboardingAthleteId !== null && onboardingHasSummary}
+                hasActiveThreads={replaceUrlOnFirstMessage ? hasActiveThreads : undefined}
               />
             ) : (
               <ChatNeedsAthleteState />

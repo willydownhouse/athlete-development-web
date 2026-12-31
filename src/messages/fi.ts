@@ -240,6 +240,7 @@ export const fi = {
       "Hei — olen Toby, harjoittelun tekoälyavustajasi. 🙂",
       "Voin esimerkiksi suunnitella ja kirjata harjoitteluasi. Voin myös opastaa sinua tämän sovelluksen käytössä. Kysy vain, olen täällä auttamassa!",
     ].join("\n\n"),
+    emptyHelp: "Miten voin auttaa sinua tänään?",
     interviewHeading: "Aloitushaastattelu",
     interviewReply: "Vastaa, kun olet valmis",
     interviewUpdateReply: "Mitä haluat päivittää?",

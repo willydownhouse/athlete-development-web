@@ -234,6 +234,7 @@ export const en = {
       "Hey — I'm Toby, your AI training assistant. 🙂",
       "I can plan and log your training, for example. I can also guide you through how to use this app. Just ask me — I'm here to help!",
     ].join("\n\n"),
+    emptyHelp: "How can I help you today?",
     interviewHeading: "Onboarding interview",
     interviewReply: "Reply when you're ready",
     interviewUpdateReply: "What would you like to update?",
