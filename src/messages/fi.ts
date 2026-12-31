@@ -231,7 +231,6 @@ export const fi = {
     addAthleteFirst: "Lisää ensin urheilija",
     nothingLogged: "Harjoittelun tekoälyavustajasi",
     loadingEarlier: "Ladataan aiempia viestejä…",
-    unavailable: "Keskustelu ei ole käytettävissä, ennen kuin se latautuu.",
     archivedReadOnly: "Tämä keskustelu on arkistoitu.",
     addAthleteToLog: "Lisää urheilija jatkaaksesi kirjaamista.",
     fallbackAthlete: "urheilijasi",

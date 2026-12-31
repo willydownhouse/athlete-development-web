@@ -225,7 +225,6 @@ export const en = {
     addAthleteFirst: "Add an athlete first",
     nothingLogged: "Your AI training assistant",
     loadingEarlier: "Loading earlier messages…",
-    unavailable: "Chat is unavailable until the thread loads.",
     archivedReadOnly: "This conversation is archived.",
     addAthleteToLog: "Add an athlete to keep logging.",
     fallbackAthlete: "your athlete",

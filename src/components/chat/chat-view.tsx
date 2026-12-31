@@ -372,13 +372,7 @@ export function ChatView({
             {copy.nav.unarchiveThread}
           </button>
         </div>
-      ) : !activeThreadId && !replaceUrlOnFirstMessage ? (
-        loadError ? null : (
-          <p className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-zinc-500">
-            {copy.chat.unavailable}
-          </p>
-        )
-      ) : canSend ? (
+      ) : !activeThreadId && !replaceUrlOnFirstMessage ? null : canSend ? (
         <ChatComposer
           key={composerKey}
           threadId={activeThreadId}
